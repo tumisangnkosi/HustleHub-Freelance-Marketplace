@@ -1,0 +1,5 @@
+notes for INSY7314
+
+1. connection for mangodb - mongodb://127.0.0.1:27017/
+
+
