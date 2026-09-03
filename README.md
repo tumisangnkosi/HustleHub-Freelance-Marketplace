@@ -93,3 +93,9 @@ A validation middleware is created for each route.
 Before the main route handler executes, the validation middleware runs.
 
 Example Joi Schema for Registration:
+
+const userSchema = Joi.object({
+    username: Joi.string().alphanum().min(3).max(30).required(),
+    email: Joi.string().email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    password: Joi.string().pattern(new RegExp('^[a-zA-Z0-9]{3,30}$')).min(8).required()
+});
