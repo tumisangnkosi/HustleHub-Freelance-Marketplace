@@ -1,113 +1,92 @@
-# 1. Architecture Explanation
-The system follows a classic MERN (MongoDB, Express.js, React, Node.js) architecture pattern, adapted for the foundational part of this project.
+## 1. Architecture Explanation
 
-Client (Browser/React.js): This is the frontend application (to be built in Part 2). In this part, it is represented by API testing tools like Postman or cURL. It sends HTTP requests (e.g., POST /api/auth/register, POST /api/auth/login) to the backend server.
+The system follows a classic **MERN** (MongoDB, Express.js, React, Node.js) architecture pattern, adapted for the foundational part of this project.
 
-Reverse Proxy (Nginx - Optional but Recommended): In a production-like setup, a reverse proxy like Nginx sits between the client and the backend. Its primary role here is to terminate SSL/TLS, handling the HTTPS encryption/decryption. This offloads the computationally expensive encryption work from the Node.js application server and provides a single point for SSL management and load balancing. For local development, we can run the Node.js server with HTTPS directly, but the diagram illustrates the best practice.
+### Client (Browser/React.js)
+This is the frontend application (to be built in Part 2). In this part, it is represented by API testing tools like Postman or cURL. It sends HTTP requests (e.g., `POST /api/auth/register`, `POST /api/auth/login`) to the backend server.
 
-Backend API (Node.js + Express):
-This is the core of the system. It is a stateless REST API responsible for handling all business logic and data processing.
+### Reverse Proxy (Nginx - Optional but Recommended)
+In a production-like setup, a reverse proxy like Nginx sits between the client and the backend. Its primary role here is to **terminate SSL/TLS**, handling the HTTPS encryption/decryption. This offloads the computationally expensive encryption work from the Node.js application server and provides a single point for SSL management and load balancing. For local development, we can run the Node.js server with HTTPS directly, but the diagram illustrates the best practice.
 
-Services: The logic is separated into distinct services for modularity and maintainability.
+### Backend API (Node.js + Express)
+This is the core of the system. It is a **stateless REST API** responsible for handling all business logic and data processing.
 
-Auth Service: Handles user registration (hashing passwords) and login (verifying credentials and generating JWTs).
+#### Services
+The logic is separated into distinct services for modularity and maintainability.
 
-User Service: Manages user data retrieval and updates (basic CRUD operations).
+- **Auth Service:** Handles user registration (hashing passwords) and login (verifying credentials and generating JWTs).
+- **User Service:** Manages user data retrieval and updates (basic CRUD operations).
+- **JWT Service:** Responsible for the creation, signing, and verification of JSON Web Tokens. This is used by middleware to protect routes.
 
-JWT Service: Responsible for the creation, signing, and verification of JSON Web Tokens. This is used by middleware to protect routes.
+#### Middleware Stack
+This is a pipeline of functions that process requests before they reach the route handlers. It is crucial for security and reliability.
 
-Middleware Stack: This is a pipeline of functions that process requests before they reach the route handlers. It is crucial for security and reliability.
+- **Helmet.js:** Automatically sets a variety of HTTP headers to protect against well-known web vulnerabilities (e.g., XSS, clickjacking, MIME-sniffing).
+- **CORS (Cross-Origin Resource Sharing):** Configured to allow only specific, trusted frontend origins to access the API, preventing unauthorized cross-site requests.
+- **Rate Limiter:** Prevents brute-force attacks on endpoints like login and registration by limiting the number of requests from a single IP address over a defined period (e.g., 100 requests per 15 minutes).
+- **Input Validator:** Uses a schema-based validation library (like `Joi` or `express-validator`) to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early.
+- **Error Handling Middleware:** A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths.
+- **Data Layer:** An abstraction for data access. For Part 1, this interacts directly with an in-memory data structure or a JSON file, simulating a database.
 
-Helmet.js: Automatically sets a variety of HTTP headers to protect against well-known web vulnerabilities (e.g., XSS, clickjacking, MIME-sniffing).
+### Data Storage (In-Memory/File-based)
+For this foundational stage, a full database is not implemented. User data is stored in a simple JavaScript `Map` object (in-memory) or a `users.json` file on the disk. This is a temporary solution to demonstrate the system's functionality before a persistent database (like MongoDB) is integrated in later parts.
 
-CORS (Cross-Origin Resource Sharing): Configured to allow only specific, trusted frontend origins to access the API, preventing unauthorized cross-site requests.
+---
 
-Rate Limiter: Prevents brute-force attacks on endpoints like login and registration by limiting the number of requests from a single IP address over a defined period (e.g., 100 requests per 15 minutes).
+## 2. Request Flow & Token Usage
 
-Input Validator: Uses a schema-based validation library (like Joi or express-validator) to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early.
-
-Error Handling Middleware: A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths.
-
-Data Layer: An abstraction for data access. For Part 1, this interacts directly with an in-memory data structure or a JSON file, simulating a database.
-
-Data Storage (In-Memory/File-based): For this foundational stage, a full database is not implemented. User data is stored in a simple JavaScript Map object (in-memory) or a users.json file on the disk. This is a temporary solution to demonstrate the system's functionality before a persistent database (like MongoDB) is integrated in later parts.
-
-# 2. Request Flow & Token Usage
 A typical request flow for logging in and accessing a protected route is detailed below.
 
-1. User Registration (Public Endpoint - /api/auth/register)
+### 2.1 User Registration (Public Endpoint - `/api/auth/register`)
 
-Client: Sends a POST request with username, email, and password in the body.
+| Step | Description |
+| :--- | :--- |
+| **Client** | Sends a `POST` request with `username`, `email`, and `password` in the body. |
+| **API** | The request passes through the global middleware (Helmet, CORS, Rate Limiter). |
+| **Validation** | The Input Validator checks the payload against a strict schema. If invalid, a `400 Bad Request` is returned immediately. |
+| **Processing** | 1. The Auth Service checks if a user with the same username or email already exists.<br>2. Using `bcrypt`, it generates a unique salt (e.g., 10 rounds) and hashes the password.<br>3. The new user object `{username, email, hashedPassword}` is saved to the in-memory store/file. |
+| **Response** | A `201 Created` status is returned. **No sensitive data is sent back.** |
 
-API: The request passes through the global middleware (Helmet, CORS, Rate Limiter).
+### 2.2 User Login (Public Endpoint - `/api/auth/login`)
 
-Validation: The Input Validator checks the payload against a strict schema. If invalid, a 400 Bad Request is returned immediately.
+| Step | Description |
+| :--- | :--- |
+| **Client** | Sends a `POST` request with `username` and `password`. |
+| **Validation** | Input is validated again. |
+| **Processing** | 1. The Auth Service retrieves the user by username.<br>2. It uses `bcrypt.compare()` to verify the provided password against the stored hash.<br>3. If successful, the JWT Service creates a token. The token's payload includes a user identifier (e.g., `userId`) and an expiration time (e.g., `expiresIn: '1h'`). The token is signed with a secret key (stored securely in environment variables). |
+| **Response** | The server sends a successful `200 OK` response with a JSON object containing the JWT (e.g., `{ "token": "eyJhbGciOiJIUzI1NiIs..." }`). |
 
-Processing:
+### 2.3 Accessing a Protected Route (e.g., `/api/profile`)
 
-The Auth Service checks if a user with the same username or email already exists.
-Using bcrypt, it generates a unique salt (e.g., 10 rounds) and hashes the password.
-The new user object {username, email, hashedPassword} is saved to the in-memory store/file.
-Response: A 201 Created status is returned. No sensitive data is sent back.
+| Step | Description |
+| :--- | :--- |
+| **Client** | The frontend application (or Postman) must include the JWT in the `Authorization` header of the request: `Authorization: Bearer <JWT>`. |
+| **API Middleware** | 1. The request passes through the standard global middleware.<br>2. It then reaches the custom **`authenticateJWT` Middleware**. This middleware:<br>&nbsp;&nbsp;&nbsp;- Extracts the token from the `Authorization` header.<br>&nbsp;&nbsp;&nbsp;- Verifies the token's signature using the secret key.<br>&nbsp;&nbsp;&nbsp;- Checks the token's expiration (`exp` claim).<br>&nbsp;&nbsp;&nbsp;- If valid, it decodes the payload and attaches the user information (e.g., `req.user = {userId: ...}`) to the request object, allowing the route handler to know *who* is making the request.<br>&nbsp;&nbsp;&nbsp;- If the token is missing, invalid, or expired, the middleware returns a `401 Unauthorized` error, and the request is terminated. |
+| **Processing** | The route handler (e.g., for `/api/profile`) uses `req.user` to look up and return the profile data for the authenticated user. |
+| **Response** | A `200 OK` with the requested data is sent. |
 
-2. User Login (Public Endpoint - /api/auth/login)
-
-Client: Sends a POST request with username and password.
-
-Validation: Input is validated again.
-
-Processing:
-
-The Auth Service retrieves the user by username.
-It uses bcrypt.compare() to verify the provided password against the stored hash.
-If successful, the JWT Service creates a token. The token's payload includes a user identifier (e.g., userId) and an expiration time (e.g., expiresIn: '1h'). The token is signed with a secret key (stored securely in environment variables).
-Response: The server sends a successful 200 OK response with a JSON object containing the JWT (e.g., { token: "eyJhbGciOiJIUzI1NiIs..." }).
-
-
-3. Accessing a Protected Route (e.g., /api/profile)
-
-Client: The frontend application (or Postman) must include the JWT in the Authorization header of the request: Authorization: Bearer <JWT>.
-
-API:
-
-The request passes through the standard global middleware.
-It then reaches the custom authenticateJWT Middleware. This middleware:
-Extracts the token from the Authorization header.
-Verifies the token's signature using the secret key.
-Checks the token's expiration (exp claim).
-If valid, it decodes the payload and attaches the user information (e.g., req.user = {userId: ...}) to the request object, allowing the route handler to know who is making the request.
-If the token is missing, invalid, or expired, the middleware returns a 401 Unauthorized error, and the request is terminated.
-Processing: The route handler (e.g., for /api/profile) uses req.user to look up and return the profile data for the authenticated user.
-
-Response: A 200 OK with the requested data is sent.
+---
 
 ## 3. Validation Approach
-All user input is treated as untrusted and must be validated before any business logic is executed. We implement a "fail-fast" approach.
 
-Library: We will use Joi or express-validator to define schemas. Joi is preferred for its declarative and powerful syntax.
+All user input is treated as **untrusted** and must be validated before any business logic is executed. We implement a **"fail-fast"** approach.
 
-Implementation:
+### Library
+We will use `Joi` or `express-validator` to define schemas. `Joi` is preferred for its declarative and powerful syntax.
 
-A validation middleware is created for each route.
+### Implementation
 
-Before the main route handler executes, the validation middleware runs.
+- A validation middleware is created for each route.
+- Before the main route handler executes, the validation middleware runs.
 
-Example Joi Schema for Registration:
+#### Example `Joi` Schema for Registration:
 
+```javascript
 const userSchema = Joi.object({
     username: Joi.string().alphanum().min(3).max(30).required(),
     email: Joi.string().email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
     password: Joi.string().pattern(new RegExp('^[a-zA-Z0-9]{3,30}$')).min(8).required()
 });
-
-The password schema above ensures a minimum strength (e.g., at least 8 characters). While optional, we can implement a more robust rule (e.g., requiring a number and special character) to enforce better security.
-
-Handling Invalid Input:
-
-If the request body fails the validation, the middleware immediately throws a validation error.
-
-This is caught by the global error handler, which sends a 400 Bad Request response with a specific message detailing which fields failed validation (e.g., {"error": "Validation failed", "details": ["password must be at least 8 characters long"]}).
-
 ## 4. Security Rationale: Why Each Decision Was Made
 
 Security is the cornerstone of this system. Each design decision is made with a specific security goal in mind.
