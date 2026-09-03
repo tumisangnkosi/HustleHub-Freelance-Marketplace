@@ -52,3 +52,13 @@ Response: A 201 Created status is returned. No sensitive data is sent back.
 
 2. User Login (Public Endpoint - /api/auth/login)
 
+Client: Sends a POST request with username and password.
+
+Validation: Input is validated again.
+
+Processing:
+
+The Auth Service retrieves the user by username.
+It uses bcrypt.compare() to verify the provided password against the stored hash.
+If successful, the JWT Service creates a token. The token's payload includes a user identifier (e.g., userId) and an expiration time (e.g., expiresIn: '1h'). The token is signed with a secret key (stored securely in environment variables).
+Response: The server sends a successful 200 OK response with a JSON object containing the JWT (e.g., { token: "eyJhbGciOiJIUzI1NiIs..." }).
