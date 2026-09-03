@@ -1,3 +1,7 @@
+<img width="2891" height="4475" alt="Architecture diagram" src="https://github.com/user-attachments/assets/f87e7f50-41e2-4cb6-86b7-f9bd8b57856b" />
+
+
+
 # 1. Architecture Explanation
 
 The system follows a classic **MERN** (MongoDB, Express.js, React, Node.js) architecture pattern, adapted for the foundational part of this project.
