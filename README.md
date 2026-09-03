@@ -15,3 +15,15 @@ Auth Service: Handles user registration (hashing passwords) and login (verifying
 User Service: Manages user data retrieval and updates (basic CRUD operations).
 
 JWT Service: Responsible for the creation, signing, and verification of JSON Web Tokens. This is used by middleware to protect routes.
+
+Middleware Stack: This is a pipeline of functions that process requests before they reach the route handlers. It is crucial for security and reliability.
+
+Helmet.js: Automatically sets a variety of HTTP headers to protect against well-known web vulnerabilities (e.g., XSS, clickjacking, MIME-sniffing).
+
+CORS (Cross-Origin Resource Sharing): Configured to allow only specific, trusted frontend origins to access the API, preventing unauthorized cross-site requests.
+
+Rate Limiter: Prevents brute-force attacks on endpoints like login and registration by limiting the number of requests from a single IP address over a defined period (e.g., 100 requests per 15 minutes).
+
+Input Validator: Uses a schema-based validation library (like Joi or express-validator) to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early.
+
+Error Handling Middleware: A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths.
