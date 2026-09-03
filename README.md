@@ -62,3 +62,22 @@ The Auth Service retrieves the user by username.
 It uses bcrypt.compare() to verify the provided password against the stored hash.
 If successful, the JWT Service creates a token. The token's payload includes a user identifier (e.g., userId) and an expiration time (e.g., expiresIn: '1h'). The token is signed with a secret key (stored securely in environment variables).
 Response: The server sends a successful 200 OK response with a JSON object containing the JWT (e.g., { token: "eyJhbGciOiJIUzI1NiIs..." }).
+
+
+3. Accessing a Protected Route (e.g., /api/profile)
+
+Client: The frontend application (or Postman) must include the JWT in the Authorization header of the request: Authorization: Bearer <JWT>.
+
+API:
+
+The request passes through the standard global middleware.
+It then reaches the custom authenticateJWT Middleware. This middleware:
+Extracts the token from the Authorization header.
+Verifies the token's signature using the secret key.
+Checks the token's expiration (exp claim).
+If valid, it decodes the payload and attaches the user information (e.g., req.user = {userId: ...}) to the request object, allowing the route handler to know who is making the request.
+If the token is missing, invalid, or expired, the middleware returns a 401 Unauthorized error, and the request is terminated.
+Processing: The route handler (e.g., for /api/profile) uses req.user to look up and return the profile data for the authenticated user.
+
+Response: A 200 OK with the requested data is sent.
+
