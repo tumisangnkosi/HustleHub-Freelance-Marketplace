@@ -32,4 +32,23 @@ Data Layer: An abstraction for data access. For Part 1, this interacts directly 
 
 Data Storage (In-Memory/File-based): For this foundational stage, a full database is not implemented. User data is stored in a simple JavaScript Map object (in-memory) or a users.json file on the disk. This is a temporary solution to demonstrate the system's functionality before a persistent database (like MongoDB) is integrated in later parts.
 
+# 2. Request Flow & Token Usage
+A typical request flow for logging in and accessing a protected route is detailed below.
+
+1. User Registration (Public Endpoint - /api/auth/register)
+
+Client: Sends a POST request with username, email, and password in the body.
+
+API: The request passes through the global middleware (Helmet, CORS, Rate Limiter).
+
+Validation: The Input Validator checks the payload against a strict schema. If invalid, a 400 Bad Request is returned immediately.
+
+Processing:
+
+The Auth Service checks if a user with the same username or email already exists.
+Using bcrypt, it generates a unique salt (e.g., 10 rounds) and hashes the password.
+The new user object {username, email, hashedPassword} is saved to the in-memory store/file.
+Response: A 201 Created status is returned. No sensitive data is sent back.
+
+2. User Login (Public Endpoint - /api/auth/login)
 
