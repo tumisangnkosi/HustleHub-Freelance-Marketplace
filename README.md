@@ -27,3 +27,9 @@ Rate Limiter: Prevents brute-force attacks on endpoints like login and registrat
 Input Validator: Uses a schema-based validation library (like Joi or express-validator) to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early.
 
 Error Handling Middleware: A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths.
+
+Data Layer: An abstraction for data access. For Part 1, this interacts directly with an in-memory data structure or a JSON file, simulating a database.
+
+Data Storage (In-Memory/File-based): For this foundational stage, a full database is not implemented. User data is stored in a simple JavaScript Map object (in-memory) or a users.json file on the disk. This is a temporary solution to demonstrate the system's functionality before a persistent database (like MongoDB) is integrated in later parts.
+
+
