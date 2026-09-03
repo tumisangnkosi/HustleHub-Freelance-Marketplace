@@ -99,3 +99,11 @@ const userSchema = Joi.object({
     email: Joi.string().email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
     password: Joi.string().pattern(new RegExp('^[a-zA-Z0-9]{3,30}$')).min(8).required()
 });
+
+The password schema above ensures a minimum strength (e.g., at least 8 characters). While optional, we can implement a more robust rule (e.g., requiring a number and special character) to enforce better security.
+
+Handling Invalid Input:
+
+If the request body fails the validation, the middleware immediately throws a validation error.
+
+This is caught by the global error handler, which sends a 400 Bad Request response with a specific message detailing which fields failed validation (e.g., {"error": "Validation failed", "details": ["password must be at least 8 characters long"]}).
