@@ -7,3 +7,11 @@ Reverse Proxy (Nginx - Optional but Recommended): In a production-like setup, a 
 
 Backend API (Node.js + Express):
 This is the core of the system. It is a stateless REST API responsible for handling all business logic and data processing.
+
+Services: The logic is separated into distinct services for modularity and maintainability.
+
+Auth Service: Handles user registration (hashing passwords) and login (verifying credentials and generating JWTs).
+
+User Service: Manages user data retrieval and updates (basic CRUD operations).
+
+JWT Service: Responsible for the creation, signing, and verification of JSON Web Tokens. This is used by middleware to protect routes.
