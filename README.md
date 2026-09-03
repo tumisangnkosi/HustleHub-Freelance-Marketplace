@@ -81,7 +81,7 @@ Processing: The route handler (e.g., for /api/profile) uses req.user to look up 
 
 Response: A 200 OK with the requested data is sent.
 
-3. Validation Approach
+## 3. Validation Approach
 All user input is treated as untrusted and must be validated before any business logic is executed. We implement a "fail-fast" approach.
 
 Library: We will use Joi or express-validator to define schemas. Joi is preferred for its declarative and powerful syntax.
