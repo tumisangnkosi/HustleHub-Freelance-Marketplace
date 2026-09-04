@@ -1,4 +1,4 @@
-const { validatoionResult } = require("express-validator");
+const { validationResult } = require("express-validator");
 const logger = require("../utils/logger");
 
 // Runs an array of express-validator chains, then checks the result.
@@ -7,7 +7,7 @@ const validate = (validations) => {
     return async (req, res, next) => {
         await Promise.all(validations.map((rule) => rule.run(req)));
 
-        const errors = validatoionResult(req);
+        const errors = validationResult(req);
 
         if (errors.isEmpty()) {
             return next();
