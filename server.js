@@ -5,6 +5,9 @@ const helmet = require("helmet");
 const cors = require("cors");
 const hpp = require("hpp");
 const rateLimit = require("express-rate-limit");
+const https = require('https');      
+const fs = require('fs');               
+const path = require('path');        
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
@@ -24,7 +27,7 @@ app.use(hpp());
 
 // Rate limiting on all routes (tighten further on /auth if you want)
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
+    windowMs: 15 * 60 * 1000, 
     max: 100,
     standardHeaders: true,
     legacyHeaders: false,
@@ -61,6 +64,13 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    logger.info(`HustleHub server running on http://localhost:${PORT}`);
+// ✅ STEP 5c & 5d: SSL Certificate Configuration (REPLACED app.listen)
+const sslOptions = {
+    key: fs.readFileSync(path.join(__dirname, process.env.SSL_KEY_PATH || './cert/server.key')),
+    cert: fs.readFileSync(path.join(__dirname, process.env.SSL_CERT_PATH || './cert/server.crt'))
+};
+
+// Create HTTPS server
+https.createServer(sslOptions, app).listen(PORT, () => {
+    logger.info(`HustleHub server running on https://localhost:${PORT}`);
 });
