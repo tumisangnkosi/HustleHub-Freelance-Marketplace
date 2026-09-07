@@ -164,78 +164,43 @@ Security is the cornerstone of this system (OWASP, 2023; NIST, 2024). Each desig
 
 ## 5. References
 
-### Auth0
+Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 2 September 2026).
 
-Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 7 September 2026).
 
-### Cloudflare
+Cloudflare (2024). *What is Rate Limiting?* Available at: https://www.cloudflare.com/learning/bots/what-is-rate-limiting/ (Accessed: 2 September 2026).
 
-Cloudflare (2024). *What is Rate Limiting?* Available at: https://www.cloudflare.com/learning/bots/what-is-rate-limiting/ (Accessed: 7 September 2026).
+GeeksforGeeks (2024). *Stateful vs. Stateless Architecture*. Available at: https://www.geeksforgeeks.org/system-design/stateful-vs-stateless-architecture/ (Accessed: 2 September 2026).
 
-### GeeksforGeeks
+Google Cloud (2024). *Microservices Architecture*. Available at: https://cloud.google.com/learn/what-is-microservices-architecture (Accessed: 2 September 2026).
 
-GeeksforGeeks (2024). *Stateful vs. Stateless Architecture*. Available at: https://www.geeksforgeeks.org/system-design/stateful-vs-stateless-architecture/ (Accessed: 7 September 2026).
+Helmet.js (2024). *Helmet.js Security Headers Documentation*. Available at: https://helmetjs.github.io/ (Accessed: 2 September 2026).
 
-### Google Cloud
+IBM (2023). *What are Microservices?* Available at: https://www.ibm.com/topics/microservices (Accessed: 2 September 2026).
 
-Google Cloud (2024). *Microservices Architecture*. Available at: https://cloud.google.com/learn/what-is-microservices-architecture (Accessed: 7 September 2026).
+Internet Engineering Task Force (2024). *TLS 1.3 Implementation Guide*. Available at: https://datatracker.ietf.org/doc/html/rfc8446 (Accessed: 3 September 2026).
 
-### Helmet.js
+Microsoft (2023). *REST API Design Best Practices*. Available at: https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design (Accessed: 3 September 2026).
 
-Helmet.js (2024). *Helmet.js Security Headers Documentation*. Available at: https://helmetjs.github.io/ (Accessed: 7 September 2026).
+MongoDB (2024). *MongoDB Documentation - The Database for Modern Applications*. Available at: https://www.mongodb.com/docs/ (Accessed: 3 September 2026).
 
-### IBM
+Mozilla Developer Network (2024). *HTTP Overview*. Available at: https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview (Accessed: 3 September 2026).
 
-IBM (2023). *What are Microservices?* Available at: https://www.ibm.com/topics/microservices (Accessed: 7 September 2026).
+Mozilla Developer Network (2024). *Cross-Origin Resource Sharing (CORS)*. Available at: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS (Accessed: 3 September 2026).
 
-### Internet Engineering Task Force
+Nginx (2024). *NGINX Reverse Proxy Documentation*. Available at: https://nginx.org/en/docs/http/ngx_http_proxy_module.html (Accessed: 3 September 2026).
 
-Internet Engineering Task Force (2024). *TLS 1.3 Implementation Guide*. Available at: https://datatracker.ietf.org/doc/html/rfc8446 (Accessed: 7 September 2026).
+NIST (2024). *NIST Special Publication 800-63B-4: Digital Identity Guidelines - Authentication and Authenticator Management*. National Institute of Standards and Technology. Available at: https://pages.nist.gov/800-63-4/sp800-63b.html (Accessed: 3 September 2026).
 
-### Microsoft
+Node.js (2024). *Node.js Security Best Practices*. Available at: https://nodejs.org/en/docs/guides/security/ (Accessed: 3 September 2026).
 
-Microsoft (2023). *REST API Design Best Practices*. Available at: https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design (Accessed: 7 September 2026).
+NPM (2024). *Schema Validation Libraries for Node.js*. Available at: https://www.npmjs.com/ (Accessed: 3 September 2026).
 
-### MongoDB
+Oracle (2024). *Java Data Access Layer Design Patterns*. Available at: https://www.oracle.com/java/technologies/data-access-layer.html (Accessed: 3 September 2026).
 
-MongoDB (2024). *MongoDB Documentation - The Database for Modern Applications*. Available at: https://www.mongodb.com/docs/ (Accessed: 7 September 2026).
-
-### Mozilla Developer Network
-
-Mozilla Developer Network (2024). *HTTP Overview*. Available at: https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview (Accessed: 7 September 2026).
-
-Mozilla Developer Network (2024). *Cross-Origin Resource Sharing (CORS)*. Available at: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS (Accessed: 7 September 2026).
-
-### Nginx
-
-Nginx (2024). *NGINX Reverse Proxy Documentation*. Available at: https://nginx.org/en/docs/http/ngx_http_proxy_module.html (Accessed: 7 September 2026).
-
-### NIST
-
-NIST (2024). *NIST Special Publication 800-63B-4: Digital Identity Guidelines - Authentication and Authenticator Management*. National Institute of Standards and Technology. Available at: https://pages.nist.gov/800-63-4/sp800-63b.html (Accessed: 7 September 2026).
-
-### Node.js
-
-Node.js (2024). *Node.js Security Best Practices*. Available at: https://nodejs.org/en/docs/guides/security/ (Accessed: 7 September 2026).
-
-### NPM
-
-NPM (2024). *Schema Validation Libraries for Node.js*. Available at: https://www.npmjs.com/ (Accessed: 7 September 2026).
-
-### Oracle
-
-Oracle (2024). *Java Data Access Layer Design Patterns*. Available at: https://www.oracle.com/java/technologies/data-access-layer.html (Accessed: 7 September 2026).
-
-### OWASP
-
-OWASP (2023). *OWASP API Security Top 10 2023*. Available at: https://owasp.org/www-project-api-security/ (Accessed: 7 September 2026).
+OWASP (2023). *OWASP API Security Top 10 2023*. Available at: https://owasp.org/www-project-api-security/ (Accessed: 3 September 2026).
 
 OWASP (2023). *OWASP Top 10 API Security Risks – 2023*. Available at: https://owasp.org/API-Security/editions/2023/fr/0x11-t10/ (Accessed: 7 September 2026).
 
-### Postman
+Postman (2024). *Postman API Development Platform Documentation*. Available at: https://www.postman.com/ (Accessed: 3 September 2026).
 
-Postman (2024). *Postman API Development Platform Documentation*. Available at: https://www.postman.com/ (Accessed: 7 September 2026).
-
-### React
-
-React (2024). *React - A JavaScript Library for Building User Interfaces*. Available at: https://legacy.reactjs.org/ (Accessed: 7 September 2026).
+React (2024). *React - A JavaScript Library for Building User Interfaces*. Available at: https://legacy.reactjs.org/ (Accessed: 3 September 2026).
