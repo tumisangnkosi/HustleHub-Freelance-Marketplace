@@ -163,155 +163,105 @@ Security is the cornerstone of this system (OWASP, 2023; NIST, 2024). Each desig
 
 ---
 
-
-Screenshots of API validation responses 
+## Screenshots of API validation responses 
 
 Register
- 
+<img width="975" height="522" alt="image" src="https://github.com/user-attachments/assets/551d0aca-63fd-44da-9148-b676a00f4e90" />
+
 Missing fields
- 
+<img width="975" height="383" alt="image" src="https://github.com/user-attachments/assets/87df77ad-b1d4-45e7-9ece-3d734ce42a7d" />
+
 Invalid email address
- 
+<img width="975" height="516" alt="image" src="https://github.com/user-attachments/assets/d784b775-ef7f-4bc8-8873-31fc7c140978" />
 
 Invalid/short password
- 
-
-
-
-
+<img width="942" height="507" alt="image" src="https://github.com/user-attachments/assets/55141a41-ccc7-440b-8041-c0d584197a7b" />
 
 Duplicate email address
-
-
-
-
-
+<img width="863" height="515" alt="image" src="https://github.com/user-attachments/assets/df534459-3083-4271-9ab2-f309dbb6ee57" />
 
 Testing Login
-
-
- 
-
+<img width="975" height="517" alt="image" src="https://github.com/user-attachments/assets/144cd6ac-04f0-4a4c-b9cc-432ef0ca36f6" />
 
 Wrong password
- 
+<img width="975" height="519" alt="image" src="https://github.com/user-attachments/assets/7dd6e2c6-1047-4543-bf67-107db35f6217" />
 
 Missing password
- 
-
-
-
-
-
+<img width="975" height="514" alt="image" src="https://github.com/user-attachments/assets/3fbd8c78-d036-46f2-a7f5-85cb322380ef" />
 
 Testing protected route(without token):
-
- 
+<img width="975" height="511" alt="image" src="https://github.com/user-attachments/assets/343359c8-5a65-4ccb-984c-e798f9170220" />
 
 With invalid token:
- 
+<img width="975" height="517" alt="image" src="https://github.com/user-attachments/assets/9e0357b8-beb1-43eb-a25b-b1f83bfb04ed" />
 
 With valid token:
- 
+<img width="975" height="513" alt="image" src="https://github.com/user-attachments/assets/09342610-c11b-4adc-9242-835b120e32f5" />
 
+## Postman Collection Screenshots
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Postman Collection Screenshots
 Collection Variables pre https setup
- 
+<img width="940" height="573" alt="image" src="https://github.com/user-attachments/assets/76a49542-409a-48f5-815d-886b7377fe76" />
 
 Registration success
-
- 
+<img width="940" height="567" alt="image" src="https://github.com/user-attachments/assets/a19358d8-5a82-4982-b16c-2f49e09089ee" />
 
 Login success
- 
+<img width="940" height="575" alt="image" src="https://github.com/user-attachments/assets/bb68bda3-057f-4a85-ac77-d64a393d96f2" />
+
 
 Login success test scripts
+<img width="940" height="548" alt="image" src="https://github.com/user-attachments/assets/73693c92-ed05-43f3-824f-d4f7159bccbc" />
 
- 
 
 Login Success pass
- 
+<img width="940" height="543" alt="image" src="https://github.com/user-attachments/assets/aa50301c-37ec-45e6-8e56-09d7bcb74cd9" />
 
 Login Password Wrong
-
- 
-
- 
+<img width="940" height="544" alt="image" src="https://github.com/user-attachments/assets/c360f096-a38f-42ac-8795-e659c66bc33d" />
+<img width="940" height="540" alt="image" src="https://github.com/user-attachments/assets/5692ff24-de3d-4268-bfe3-374d0d96e00e" />
 
 Profile No Token
- 
-
-
-
+<img width="940" height="527" alt="image" src="https://github.com/user-attachments/assets/9cb0ee3f-c181-4525-8c78-c0c0e51d3a70" />
 
 Profile Token Invalid
- 
+<img width="940" height="504" alt="image" src="https://github.com/user-attachments/assets/6484f1f8-0cbe-41f2-8567-03005ae981e0" />
 
 Register Missing Email
-
- 
+<img width="940" height="535" alt="image" src="https://github.com/user-attachments/assets/5fe307fc-94b3-40dc-9dc9-938086363137" />
 
 Register Invalid Email
- 
+<img width="940" height="537" alt="image" src="https://github.com/user-attachments/assets/92fc73e4-9a6e-43c9-9d1e-607e51e68934" />
 
 Register Missing Pasword
-
- 
-
-
-
+<img width="940" height="516" alt="image" src="https://github.com/user-attachments/assets/e388bc59-b3f2-4a7e-a456-84e2cd0c67d9" />
 
 Register Weak Password
- 
-
+<img width="940" height="521" alt="image" src="https://github.com/user-attachments/assets/7f08c928-af63-4ded-89ca-8775c0bbb043" />
 
 Register Missing Full Name
- 
-
-
+<img width="940" height="539" alt="image" src="https://github.com/user-attachments/assets/344d16a8-003d-437e-ae57-9f12b577ab9b" />
 
 Register Duplicate Email
-
- 
+<img width="940" height="488" alt="image" src="https://github.com/user-attachments/assets/eed38f1c-184f-467a-a1d2-9a2dba785505" />
 
 Login - Non-existent User
-
- 
-
-
+<img width="940" height="479" alt="image" src="https://github.com/user-attachments/assets/9e33cb9d-7627-4790-ae08-cabafbb11b4d" />
 
 Login - Missing Email
-
- 
+<img width="940" height="525" alt="image" src="https://github.com/user-attachments/assets/d6f12d15-a313-4edb-9007-cd30c4f8697d" />
 
 Login - Missing Password
- 
-
-
+<img width="940" height="510" alt="image" src="https://github.com/user-attachments/assets/70d2f8a8-7fa5-4898-adb2-e8a74356cc01" />
 
 Profile – Success
-
- 
+<img width="940" height="512" alt="image" src="https://github.com/user-attachments/assets/72af4dd7-ce3f-4b69-a27a-179d1f0350d0" />
 
 HTTPS/SSL Setup
- 
- 
+<img width="940" height="412" alt="image" src="https://github.com/user-attachments/assets/6c6786c8-6553-4263-a507-6be4647d7ba5" />
+
+<img width="803" height="641" alt="image" src="https://github.com/user-attachments/assets/73887ff7-ea59-4997-a1ec-223945f763af" />
+
 
 
 ## 5. References
