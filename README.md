@@ -158,9 +158,161 @@ Security is the cornerstone of this system (OWASP, 2023; NIST, 2024). Each desig
 | **Input Validation**          | Strict, schema-based validation (NPM, 2024; OWASP, 2023).                                                                                  | This is the first line of defense against many injection attacks. By defining a strict schema, we reject any malformed data before it can be processed by the application logic. This also prevents denial-of-service (DoS) attacks caused by processing oversized or malformed payloads (OWASP, 2023).                                                                                             |
 | **Controlled Error Handling** | Centralized Error Handler that sanitizes all error responses (Node.js, 2024; OWASP, 2023).                                                 | Exposing internal server details (stack traces, file paths, database structure) in error responses is a massive security risk (OWASP, 2023). It provides attackers with valuable reconnaissance information. By controlling the error output, we give the client only the information they need to correct their request, while all internal errors are logged to a secure server log (NIST, 2024). |
 | **Security Headers**          | Helmet.js middleware (Helmet.js, 2024; OWASP, 2023).                                                                                       | This is a "security blanket" that helps protect against several well-known web vulnerabilities by setting standard HTTP headers (Helmet.js, 2024). For example, it sets `X-Frame-Options` to prevent clickjacking and `X-XSS-Protection` to mitigate cross-site scripting (XSS) attacks (OWASP, 2023; Mozilla Developer Network, 2024).                                                             |
-| **Brute-Force Protection**    | Rate Limiting on authentication endpoints (Cloudflare, 2024; OWASP, 2023).                                                                 | Login and registration endpoints are prime targets for brute-force password guessing attacks (OWASP, 2023; NIST, 2024). Rate limiting restricts the number of attempts an attacker can make from a single IP address, significantly reducing the viability of such an attack (Cloudflare, 2024; OWASP, 2023).                                                                                       |
+| **Brute-Force Protection**    | Rate Limiting on authentication endpoints (Cloudflare, 2024; OWASP, 2023).                                                                 | Login and registration endpoints are prime targets for brute-force password guessing attacks (OWASP, 2023; NIST, 2024). Rate limiting restricts the number of attempts an attacker can make from a single IP address, significantly reducing the viability of such an attack (Cloudflare, 2024; OWASP, 2023).    
+|
 
 ---
+
+
+Screenshots of API validation responses 
+
+Register
+ 
+Missing fields
+ 
+Invalid email address
+ 
+
+Invalid/short password
+ 
+
+
+
+
+
+Duplicate email address
+
+
+
+
+
+
+Testing Login
+
+
+ 
+
+
+Wrong password
+ 
+
+Missing password
+ 
+
+
+
+
+
+
+Testing protected route(without token):
+
+ 
+
+With invalid token:
+ 
+
+With valid token:
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Postman Collection Screenshots
+Collection Variables pre https setup
+ 
+
+Registration success
+
+ 
+
+Login success
+ 
+
+Login success test scripts
+
+ 
+
+Login Success pass
+ 
+
+Login Password Wrong
+
+ 
+
+ 
+
+Profile No Token
+ 
+
+
+
+
+Profile Token Invalid
+ 
+
+Register Missing Email
+
+ 
+
+Register Invalid Email
+ 
+
+Register Missing Pasword
+
+ 
+
+
+
+
+Register Weak Password
+ 
+
+
+Register Missing Full Name
+ 
+
+
+
+Register Duplicate Email
+
+ 
+
+Login - Non-existent User
+
+ 
+
+
+
+Login - Missing Email
+
+ 
+
+Login - Missing Password
+ 
+
+
+
+Profile – Success
+
+ 
+
+HTTPS/SSL Setup
+ 
+ 
+
 
 ## 5. References
 
