@@ -25,7 +25,7 @@ app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_ORIGIN }));
 app.use(hpp());
 
-// Rate limiting on all routes (tighten further on /auth if you want)
+// Rate limiting on all routes 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, 
     max: 100,
@@ -58,13 +58,13 @@ app.get("/api/health", (req, res) => {
     res.json({ success: true, message: "HustleHub API is healthy!" });
 });
 
-// 404 + global error handler — must be last, in this order
+// 404  error handler 
 app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// ✅ STEP 5c & 5d: SSL Certificate Configuration (REPLACED app.listen)
+//  SSL Certificate Configuration
 const sslOptions = {
     key: fs.readFileSync(path.join(__dirname, process.env.SSL_KEY_PATH || './cert/server.key')),
     cert: fs.readFileSync(path.join(__dirname, process.env.SSL_CERT_PATH || './cert/server.crt'))
