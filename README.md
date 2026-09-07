@@ -6,15 +6,15 @@
 
 ## 1. Architecture Explanation
 
-The system follows a classic **MERN** (MongoDB, Express.js, React, Node.js) architecture pattern, adapted for the foundational part of this project (MongoDB, 2024; Express.js, 2024; React, 2024; Node.js, 2024). This architecture provides a scalable and maintainable foundation for modern web applications (Mozilla Developer Network, 2024).
+The system follows a classic **MERN** (MongoDB, Express.js, React, Node.js) architecture pattern, adapted for the foundational part of this project. This architecture provides a scalable and maintainable foundation for modern web applications (Mozilla Developer Network, 2024).
 
 ### Client (Browser/React.js)
 
-This is the frontend application (to be built in Part 2). In this part, it is represented by API testing tools like Postman or cURL (Postman, 2024). It sends HTTP requests (e.g., `POST /api/auth/register`, `POST /api/auth/login`) to the backend server. The client-side architecture follows the principles of single-page application (SPA) design, enabling efficient user interactions (React, 2024).
+This is the frontend application (to be built in Part 2). In this part, it is represented by API testing tools like Postman or cURL . It sends HTTP requests (e.g., `POST /api/auth/register`, `POST /api/auth/login`) to the backend server. The client-side architecture follows the principles of single-page application (SPA) design, enabling efficient user interactions (React, 2024).
 
 ### Reverse Proxy (Nginx - Optional but Recommended)
 
-In a production-like setup, a reverse proxy sits between the client and the backend (Nginx, 2024). Its primary role here is to **terminate SSL/TLS**, handling the HTTPS encryption/decryption. This offloads the computationally expensive encryption work from the Node.js application server and provides a single point for SSL management and load balancing (Nginx, 2024; Internet Engineering Task Force, 2024). For local development, we can run the Node.js server with HTTPS directly, but the diagram illustrates the best practice (Node.js, 2024).
+In a production-like setup, a reverse proxy sits between the client and the backend (Nginx, 2024). Its primary role here is to **terminate SSL/TLS**, handling the HTTPS encryption/decryption. This offloads the computationally expensive encryption work from the Node.js application server and provides a single point for SSL management and load balancing (Nginx, 2024; Internet Engineering Task Force, 2024). For local development, we can run the Node.js server with HTTPS directly, but the diagram illustrates the best practice.
 
 ### Backend API (Node.js + Express)
 
@@ -22,7 +22,7 @@ This is the core of the system. It is a **stateless REST API** responsible for h
 
 #### Services
 
-The logic is separated into distinct services for modularity and maintainability (IBM, 2023; Google Cloud, 2024).
+The logic is separated into distinct services for modularity and maintainability (IBM, 2023).
 
 - **Auth Service:** Handles user registration (hashing passwords) and login (verifying credentials and generating JWTs) (OWASP, 2023).
 - **User Service:** Manages user data retrieval and updates (basic CRUD operations) (Microsoft, 2023).
@@ -30,13 +30,13 @@ The logic is separated into distinct services for modularity and maintainability
 
 #### Middleware Stack
 
-This is a pipeline of functions that process requests before they reach the route handlers. It is crucial for security and reliability (Node.js, 2024; OWASP, 2023).
+This is a pipeline of functions that process requests before they reach the route handlers. It is crucial for security and reliability (Node.js, 2024).
 
 - **Helmet.js:** Automatically sets a variety of HTTP headers to protect against well-known web vulnerabilities (e.g., XSS, clickjacking, MIME-sniffing) (Helmet.js, 2024; OWASP, 2023).
-- **CORS (Cross-Origin Resource Sharing):** Configured to allow only specific, trusted frontend origins to access the API, preventing unauthorized cross-site requests (Mozilla Developer Network, 2024; OWASP, 2023).
+- **CORS (Cross-Origin Resource Sharing):** Configured to allow only specific, trusted frontend origins to access the API, preventing unauthorized cross-site requests (Mozilla Developer Network, 2024).
 - **Rate Limiter:** Prevents brute-force attacks on endpoints like login and registration by limiting the number of requests from a single IP address over a defined period (e.g., 100 requests per 15 minutes) (OWASP, 2023; Cloudflare, 2024).
-- **Input Validator:** Uses a schema-based validation library to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early (NPM, 2024; OWASP, 2023).
-- **Error Handling Middleware:** A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths (Node.js, 2024; OWASP, 2023).
+- **Input Validator:** Uses a schema-based validation library to parse and validate all incoming request bodies (e.g., email format, password strength, required fields). Invalid requests are rejected early (NPM, 2024).
+- **Error Handling Middleware:** A centralized error handler that catches all errors thrown during request processing. It ensures that the client receives a standardized, safe error response without revealing sensitive internal details like stack traces or file paths (OWASP, 2023).
 - **Data Layer:** An abstraction for data access. For Part 1, this interacts directly with an in-memory data structure or a JSON file, simulating a database (Oracle, 2024).
 
 ### Data Storage (In-Memory/File-based)
@@ -47,16 +47,15 @@ For this foundational stage, a full database is not implemented. User data is st
 
 ## 2. Request Flow & Token Usage
 
-A typical request flow for logging in and accessing a protected route is detailed below (Auth0, 2024; OWASP, 2023).
-
+A typical request flow for logging in and accessing a protected route is detailed below.
 ### 2.1 User Registration (Public Endpoint - `/api/auth/register`)
 
 | Step | Description |
 | :--- | :--- |
 | **Client** | Sends a `POST` request with `username`, `email`, and `password` in the body (Mozilla Developer Network, 2024). |
-| **API** | The request passes through the global middleware (Helmet, CORS, Rate Limiter) (Helmet.js, 2024; Mozilla Developer Network, 2024; OWASP, 2023). |
-| **Validation** | The Input Validator checks the payload against a strict schema. If invalid, a `400 Bad Request` is returned immediately (NPM, 2024; OWASP, 2023). |
-| **Processing** | 1. The Auth Service checks if a user with the same username or email already exists (OWASP, 2023).<br>2. Using a strong hashing algorithm, it generates a unique salt and hashes the password (NIST, 2024; OWASP, 2023).<br>3. The new user object `{username, email, hashedPassword}` is saved to the in-memory store/file (Oracle, 2024). |
+| **API** | The request passes through the global middleware (Helmet, CORS, Rate Limiter) (Helmet.js, 2024). |
+| **Validation** | The Input Validator checks the payload against a strict schema. If invalid, a `400 Bad Request` is returned immediately (NPM, 2024). |
+| **Processing** | 1. The Auth Service checks if a user with the same username or email already exists (OWASP, 2023).<br>2. Using a strong hashing algorithm, it generates a unique salt and hashes the password (NIST, 2024).<br>3. The new user object `{username, email, hashedPassword}` is saved to the in-memory store/file (Oracle, 2024). |
 | **Response** | A `201 Created` status is returned. **No sensitive data is sent back** (Mozilla Developer Network, 2024; OWASP, 2023). |
 
 ### 2.2 User Login (Public Endpoint - `/api/auth/login`)
@@ -64,16 +63,16 @@ A typical request flow for logging in and accessing a protected route is detaile
 | Step | Description |
 | :--- | :--- |
 | **Client** | Sends a `POST` request with `username` and `password` (Mozilla Developer Network, 2024). |
-| **Validation** | Input is validated again (NPM, 2024; OWASP, 2023). |
-| **Processing** | 1. The Auth Service retrieves the user by username (OWASP, 2023).<br>2. It verifies the provided password against the stored hash (NIST, 2024; OWASP, 2023).<br>3. If successful, the JWT Service creates a token. The token's payload includes a user identifier and an expiration time. The token is signed with a secret key (stored securely in environment variables) (Auth0, 2024; OWASP, 2023). |
-| **Response** | The server sends a successful `200 OK` response with a JSON object containing the JWT (Mozilla Developer Network, 2024; Auth0, 2024). |
+| **Validation** | Input is validated again (NPM, 2024). |
+| **Processing** | 1. The Auth Service retrieves the user by username (OWASP, 2023).<br>2. It verifies the provided password against the stored hash.<br>3. If successful, the JWT Service creates a token. The token's payload includes a user identifier and an expiration time. The token is signed with a secret key (stored securely in environment variables) (Auth0, 2024). |
+| **Response** | The server sends a successful `200 OK` response with a JSON object containing the JWT (Mozilla Developer Network, 2024). |
 
 ### 2.3 Accessing a Protected Route (e.g., `/api/profile`)
 
 | Step | Description |
 | :--- | :--- |
-| **Client** | The frontend application must include the JWT in the `Authorization` header of the request: `Authorization: Bearer <JWT>` (Postman, 2024; Auth0, 2024). |
-| **API Middleware** | 1. The request passes through the standard global middleware (Node.js, 2024).<br>2. It then reaches the custom **`authenticateJWT` Middleware**. This middleware (Auth0, 2024; OWASP, 2023):<br>- Extracts the token from the `Authorization` header.<br>- Verifies the token's signature using the secret key.<br>- Checks the token's expiration (`exp` claim).<br>- If valid, it decodes the payload and attaches the user information to the request object, allowing the route handler to know *who* is making the request.<br>- If the token is missing, invalid, or expired, the middleware returns a `401 Unauthorized` error, and the request is terminated. |
+| **Client** | The frontend application must include the JWT in the `Authorization` header of the request: `Authorization: Bearer <JWT>` (Postman, 2024). |
+| **API Middleware** | 1. The request passes through the standard global middleware (Node.js, 2024).<br>2. It then reaches the custom **`authenticateJWT` Middleware**. This middleware (Auth0, 2024):<br>- Extracts the token from the `Authorization` header.<br>- Verifies the token's signature using the secret key.<br>- Checks the token's expiration (`exp` claim).<br>- If valid, it decodes the payload and attaches the user information to the request object, allowing the route handler to know *who* is making the request.<br>- If the token is missing, invalid, or expired, the middleware returns a `401 Unauthorized` error, and the request is terminated. |
 | **Processing** | The route handler uses `req.user` to look up and return the profile data for the authenticated user (OWASP, 2023). |
 | **Response** | A `200 OK` with the requested data is sent (Mozilla Developer Network, 2024). |
 
@@ -90,7 +89,7 @@ We will use a schema-based validation library to define schemas (NPM, 2024). Thi
 ### Implementation
 
 - A validation middleware is created for each route (Node.js, 2024).
-- Before the main route handler executes, the validation middleware runs (NPM, 2024; OWASP, 2023).
+- Before the main route handler executes, the validation middleware runs (OWASP, 2023).
 
 #### Example Validation Schema for Registration
 
@@ -100,10 +99,10 @@ const userSchema = {
     email: { type: 'string', email: true, required: true },
     password: { type: 'string', min: 8, required: true }
 };
-The password schema above ensures a minimum strength (e.g., at least 8 characters), aligning with NIST guidelines (NIST, 2024). While optional, we can implement a more robust rule (e.g., requiring a number and special character) to enforce better security (NIST, 2024; OWASP, 2023).
+The password schema above ensures a minimum strength (e.g., at least 8 characters), aligning with NIST guidelines (NIST, 2024). While optional, we can implement a more robust rule (e.g., requiring a number and special character) to enforce better security 
 
 Handling Invalid Input
-If the request body fails the validation, the middleware immediately throws a validation error (NPM, 2024; OWASP, 2023).
+If the request body fails the validation, the middleware immediately throws a validation error 
 
 This is caught by the global error handler, which sends a 400 Bad Request response with a specific message detailing which fields failed validation (Node.js, 2024).
 
@@ -120,9 +119,9 @@ Security is the cornerstone of this system (OWASP, 2023; NIST, 2024). Each desig
 Security Feature	Implementation	Rationale
 Password Security	Strong hashing with a unique salt (NIST, 2024).	Passwords must never be stored in plain text. Hashing with a salt protects against rainbow table and brute-force attacks. The NIST Digital Identity Guidelines provide specific password strength requirements (NIST, 2024).
 Session Management	Stateless Authentication using JWT (Auth0, 2024).	JWTs are ideal for scaling and stateless architectures (GeeksforGeeks, 2024). The server does not need to store session data, which simplifies the system and makes it horizontally scalable. The token is cryptographically signed, ensuring the server can trust the information it contains.
-Protecting Routes & JWTs	Bearer token validation on all protected routes, with a short token expiration (exp claim) (Auth0, 2024; OWASP, 2023).	Protects sensitive endpoints from unauthorized access (OWASP, 2023). The short expiration time limits the window of opportunity for an attacker who might have stolen a token (reducing the risk of session hijacking) (NIST, 2024; OWASP, 2023).
+Protecting Routes & JWTs	Bearer token validation on all protected routes, with a short token expiration (exp claim) (Auth0, 2024; OWASP, 2023).	Protects sensitive endpoints from unauthorized access (OWASP, 2023). The short expiration time limits the window of opportunity for an attacker who might have stolen a token (reducing the risk of session hijacking) (NIST, 2024).
 Transport Security	HTTPS/TLS via locally configured SSL certificate (and a Reverse Proxy in production) (Internet Engineering Task Force, 2024; Nginx, 2024).	Encrypts all traffic between the client and the server (Internet Engineering Task Force, 2024). This is non-negotiable and prevents "Man-in-the-Middle" (MITM) attacks, ensuring that sensitive data like passwords and JWTs are not transmitted in clear text over the network (NIST, 2024; OWASP, 2023).
-Input Validation	Strict, schema-based validation (NPM, 2024; OWASP, 2023).	This is the first line of defense against many injection attacks (OWASP, 2023; NIST, 2024). By defining a strict schema, we reject any malformed data before it can be processed by the application logic. This also prevents denial-of-service (DoS) attacks caused by processing oversized or malformed payloads (OWASP, 2023).
+Input Validation	Strict, schema-based validation (NPM, 2024; OWASP, 2023).	This is the first line of defense against many injection attacks . By defining a strict schema, we reject any malformed data before it can be processed by the application logic. This also prevents denial-of-service (DoS) attacks caused by processing oversized or malformed payloads (OWASP, 2023).
 Controlled Error Handling	Centralized Error Handler that sanitizes all error responses (Node.js, 2024; OWASP, 2023).	Exposing internal server details (stack traces, file paths, database structure) in error responses is a massive security risk (OWASP, 2023). It provides attackers with valuable reconnaissance information. By controlling the error output, we give the client only the information they need to correct their request, while all internal errors are logged to a secure server log (NIST, 2024).
 Security Headers	Helmet.js middleware (Helmet.js, 2024; OWASP, 2023).	This is a "security blanket" that helps protect against several well-known web vulnerabilities by setting standard HTTP headers (Helmet.js, 2024). For example, it sets X-Frame-Options to prevent clickjacking and X-XSS-Protection to mitigate cross-site scripting (XSS) attacks (OWASP, 2023; Mozilla Developer Network, 2024).
 Brute-Force Protection	Rate Limiting on authentication endpoints (Cloudflare, 2024; OWASP, 2023).	Login and registration endpoints are prime targets for brute-force password guessing attacks (OWASP, 2023; NIST, 2024). Rate limiting restricts the number of attempts an attacker can make from a single IP address, significantly reducing the viability of such an attack (Cloudflare, 2024; OWASP, 2023).
