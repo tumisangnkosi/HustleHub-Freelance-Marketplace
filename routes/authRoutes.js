@@ -7,22 +7,32 @@ const {
 } = require("../controllers/authController");
 
 const authMiddleware = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
 
 const validate = require("../middleware/validate");
-const { registerRules, loginRules } = require("../validators/authValidators");
+
+const {
+    registerRules,
+    loginRules
+} = require("../validators/authValidators");
 
 const router = express.Router();
 
-
 // Register
 // POST /api/auth/register
-router.post("/register", validate(registerRules), register);
-
+router.post(
+    "/register",
+    validate(registerRules),
+    register
+);
 
 // Login
 // POST /api/auth/login
-router.post("/login", validate(loginRules), login);
-
+router.post(
+    "/login",
+    validate(loginRules),
+    login
+);
 
 // Protected profile
 // GET /api/auth/profile
@@ -32,5 +42,22 @@ router.get(
     getProfile
 );
 
+// Freelancer-only test route
+// GET /api/auth/freelancer-only
+router.get(
+    "/freelancer-only",
+    authMiddleware,
+    authorizeRoles("freelancer"),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "You have access to the freelancer area.",
+            user: {
+                id: req.user.id,
+                role: req.user.role
+            }
+        });
+    }
+);
 
 module.exports = router;
