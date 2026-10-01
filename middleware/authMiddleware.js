@@ -36,15 +36,19 @@ const authMiddleware = (req, res, next) => {
         }
 
         // Verify JWT
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET,
-            {
-                issuer: process.env.JWT_ISSUER,
-                audience: process.env.JWT_AUDIENCE
-            }
-        );
+      const decoded = jwt.verify(
+    token,
+    process.env.JWT_SECRET,
+    {
+        issuer:
+            process.env.JWT_ISSUER ||
+            "hustlehub-api",
 
+        audience:
+            process.env.JWT_AUDIENCE ||
+            "hustlehub-users"
+    }
+);
         // Store decoded user information
         // so protected routes can access it
         req.user = decoded;

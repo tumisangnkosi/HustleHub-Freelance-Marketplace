@@ -83,28 +83,71 @@ describe("JWT Authentication Middleware", () => {
     });
 
     test("should reject expired JWT", async () => {
-    const token = jwt.sign(
-        {
-            id: "12345",
-            role: "freelancer"
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: "-1s",
-            issuer: process.env.JWT_ISSUER,
-            audience: process.env.JWT_AUDIENCE
+        const token = jwt.sign(
+            {
+                id: "12345",
+                role: "freelancer"
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "-1s",
+                issuer: process.env.JWT_ISSUER,
+                audience: process.env.JWT_AUDIENCE
+            }
+        );
+
+        const response = await request(app)
+            .get("/protected")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.statusCode).toBe(401);
+        expect(response.body.success).toBe(false);
+        expect(response.body.message).toBe(
+            "Authentication token has expired."
+        );
+    });
+
+    test("should verify token using default issuer and audience", async () => {
+        const originalIssuer = process.env.JWT_ISSUER;
+        const originalAudience = process.env.JWT_AUDIENCE;
+
+        try {
+            delete process.env.JWT_ISSUER;
+            delete process.env.JWT_AUDIENCE;
+
+            const token = jwt.sign(
+                {
+                    id: "12345",
+                    role: "freelancer"
+                },
+                process.env.JWT_SECRET,
+                {
+                    expiresIn: "1h",
+                    issuer: "hustlehub-api",
+                    audience: "hustlehub-users"
+                }
+            );
+
+            const response = await request(app)
+                .get("/protected")
+                .set("Authorization", `Bearer ${token}`);
+
+            expect(response.statusCode).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(response.body.user.id).toBe("12345");
+        } finally {
+            if (originalIssuer === undefined) {
+                delete process.env.JWT_ISSUER;
+            } else {
+                process.env.JWT_ISSUER = originalIssuer;
+            }
+
+            if (originalAudience === undefined) {
+                delete process.env.JWT_AUDIENCE;
+            } else {
+                process.env.JWT_AUDIENCE = originalAudience;
+            }
         }
-    );
-
-    const response = await request(app)
-        .get("/protected")
-        .set("Authorization", `Bearer ${token}`);
-
-    expect(response.statusCode).toBe(401);
-    expect(response.body.success).toBe(false);
-    expect(response.body.message).toBe(
-        "Authentication token has expired."
-    );
-});
+    });
 
 });
