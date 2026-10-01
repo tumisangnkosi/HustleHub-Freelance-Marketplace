@@ -1,3 +1,4 @@
+const authRateLimiter = require("../middleware/authRateLimiter");
 const express = require("express");
 
 const {
@@ -22,6 +23,7 @@ const router = express.Router();
 // POST /api/auth/register
 router.post(
     "/register",
+    authRateLimiter,
     validate(registerRules),
     register
 );
@@ -30,6 +32,7 @@ router.post(
 // POST /api/auth/login
 router.post(
     "/login",
+    authRateLimiter,
     validate(loginRules),
     login
 );
