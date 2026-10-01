@@ -5,9 +5,9 @@ const helmet = require("helmet");
 const cors = require("cors");
 const hpp = require("hpp");
 const rateLimit = require("express-rate-limit");
-const https = require('https');      
-const fs = require('fs');               
-const path = require('path');        
+const https = require("https");
+const fs = require("fs");
+const path = require("path");
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
@@ -18,16 +18,20 @@ const logger = require("./utils/logger");
 
 const app = express();
 
-connectDB();
-
 // Security middleware
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_ORIGIN }));
+
+app.use(
+    cors({
+        origin: process.env.CLIENT_ORIGIN
+    })
+);
+
 app.use(hpp());
 
-// Rate limiting on all routes (tighten further on /auth if you want)
+// Global rate limiting
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, 
+    windowMs: 15 * 60 * 1000,
     max: 100,
     standardHeaders: true,
     legacyHeaders: false,
@@ -36,41 +40,78 @@ const limiter = rateLimit({
         message: "Too many requests. Please try again later."
     }
 });
+
 app.use(limiter);
 
-app.use(express.json({ limit: "10kb" })); // caps body size against payload abuse
+// Limit JSON request size
+app.use(express.json({ limit: "10kb" }));
+
+// Sanitize user input
 app.use(sanitizeInput);
 
-
-// Simple request logging
+// Request logging
 app.use((req, res, next) => {
     logger.info(`${req.method} ${req.originalUrl}`);
     next();
 });
 
+// Authentication routes
 app.use("/api/auth", authRoutes);
 
+// Home route
 app.get("/", (req, res) => {
-    res.json({ success: true, message: "HustleHub API is running!" });
+    res.json({
+        success: true,
+        message: "HustleHub API is running!"
+    });
 });
 
+// Health check
 app.get("/api/health", (req, res) => {
-    res.json({ success: true, message: "HustleHub API is healthy!" });
+    res.json({
+        success: true,
+        message: "HustleHub API is healthy!"
+    });
 });
 
-// 404 + global error handler — must be last, in this order
+// 404 handler
 app.use(notFound);
+
+// Global error handler
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// ✅ STEP 5c & 5d: SSL Certificate Configuration (REPLACED app.listen)
-const sslOptions = {
-    key: fs.readFileSync(path.join(__dirname, process.env.SSL_KEY_PATH || './cert/server.key')),
-    cert: fs.readFileSync(path.join(__dirname, process.env.SSL_CERT_PATH || './cert/server.crt'))
-};
 
-// Create HTTPS server
-https.createServer(sslOptions, app).listen(PORT, () => {
-    logger.info(`HustleHub server running on https://localhost:${PORT}`);
-});
+// Only start the real HTTPS server when server.js
+// is executed directly.
+if (require.main === module) {
+
+    connectDB();
+
+    const sslOptions = {
+        key: fs.readFileSync(
+            path.join(
+                __dirname,
+                process.env.SSL_KEY_PATH || "./cert/server.key"
+            )
+        ),
+
+        cert: fs.readFileSync(
+            path.join(
+                __dirname,
+                process.env.SSL_CERT_PATH || "./cert/server.crt"
+            )
+        )
+    };
+
+    https.createServer(sslOptions, app).listen(PORT, () => {
+        logger.info(
+            `HustleHub server running on https://localhost:${PORT}`
+        );
+    });
+}
+
+
+// Export Express app for Jest/Supertest
+module.exports = app;
