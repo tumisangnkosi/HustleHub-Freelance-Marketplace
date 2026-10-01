@@ -5,6 +5,7 @@ const authRateLimiter = rateLimit({
     limit: 10, // Maximum 10 attempts
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    skipSuccessfulRequests: true,
 
     message: {
         success: false,
