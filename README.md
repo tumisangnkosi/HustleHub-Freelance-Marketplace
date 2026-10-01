@@ -263,7 +263,95 @@ HTTPS/SSL Setup
 <img width="803" height="641" alt="image" src="https://github.com/user-attachments/assets/73887ff7-ea59-4997-a1ec-223945f763af" />
 
 
+## Part 2 - Authentication & Security Implementation
 
+The Part 2 implementation extends the original HustleHub authentication system with additional authorization, security controls, and automated security testing.
+
+### Authentication
+
+HustleHub uses JSON Web Tokens (JWT) for stateless authentication. After successful registration or login, the API generates a signed JWT containing the user's ID and role.
+
+Protected routes require the token to be supplied using the Bearer authentication scheme:
+
+`Authorization: Bearer <token>`
+
+The authentication middleware verifies the token signature, expiration, issuer, and audience before allowing access to protected resources. Missing, malformed, invalid, and expired tokens return `401 Unauthorized`.
+
+### Role-Based Access Control
+
+Role-Based Access Control (RBAC) is implemented using authorization middleware.
+
+The supported user roles are:
+
+- `client`
+- `freelancer`
+
+After JWT authentication, the authorization middleware checks the authenticated user's role before allowing access to role-restricted resources. Authenticated users without the required role receive `403 Forbidden`.
+
+### Password Security
+
+Passwords are hashed using bcrypt before being stored in MongoDB. Plaintext passwords are never stored in the database.
+
+During login, the submitted password is compared with the stored bcrypt hash. Invalid credentials return a generic `401 Unauthorized` response without revealing whether the email address or password was incorrect.
+
+### Input Validation and Sanitization
+
+Authentication requests are validated using `express-validator`.
+
+Registration validation includes:
+
+- Required full name
+- Valid email address
+- Minimum password length of 8 characters
+- At least one uppercase letter
+- At least one number
+- Valid client or freelancer role
+
+Invalid requests return `422 Unprocessable Entity`.
+
+Additional sanitization removes MongoDB operator keys and dotted keys from user-controlled input to reduce the risk of NoSQL injection attacks.
+
+### Brute-Force and Request Protection
+
+Authentication endpoints use a dedicated rate limiter allowing a maximum of 10 failed authentication attempts within a 15-minute window. Successful requests are excluded from the failed-attempt count.
+
+A separate global rate limiter protects the API from excessive requests.
+
+Additional API protections include:
+
+- Helmet security headers
+- CORS configuration
+- HTTP Parameter Pollution protection using HPP
+- HTTPS/TLS
+- 10 KB JSON request-body limit
+- Centralized error handling
+
+### Automated Security Testing
+
+Jest and Supertest are used for automated API and middleware testing.
+
+The automated test suite verifies:
+
+- API health endpoint
+- Missing JWT rejection
+- Malformed authorization header rejection
+- Invalid JWT rejection
+- Expired JWT rejection
+- Valid JWT authentication
+- JWT issuer and audience verification
+- Freelancer role authorization
+- Client role rejection
+- Unauthenticated role-restricted access
+- Registration input validation
+- Password-strength validation
+- Email validation
+- Role validation
+- Authentication rate limiting
+
+Run the automated tests with:
+
+```bash
+npm test
 ## 5. References
 
 Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 2 September 2026).
