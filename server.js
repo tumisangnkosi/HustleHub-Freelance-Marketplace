@@ -11,6 +11,7 @@ const path = require("path");
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const gigRoutes = require("./routes/gigRoutes");
 const sanitizeInput = require("./middleware/sanitize");
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
@@ -57,6 +58,8 @@ app.use((req, res, next) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+app.use("/api/gigs", gigRoutes);
 
 // Home route
 app.get("/", (req, res) => {
