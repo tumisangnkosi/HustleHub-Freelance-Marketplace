@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "HustleHub",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:5000" },
+    { "key": "freelancerToken", "value": "" },
+    { "key": "clientToken", "value": "" },
+    { "key": "gigId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Freelancer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": { "mode": "raw", "raw": "{\"fullName\":\"Freelancer One\",\"email\":\"fl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"freelancer\"}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('201 created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('freelancerToken', pm.response.json().data.token);"
+            ] } }
+          ]
+        },
+        {
+          "name": "Register Client",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": { "mode": "raw", "raw": "{\"fullName\":\"Client One\",\"email\":\"cl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"client\"}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('201 created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('clientToken', pm.response.json().data.token);"
+            ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gigs",
+      "item": [
+        {
+          "name": "Create Gig",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{freelancerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] },
+            "body": { "mode": "raw", "raw": "{\"title\":\"Build a landing page\",\"description\":\"I will build a fully responsive landing page with modern tooling.\",\"category\":\"Web Development\",\"price\":1500,\"deliveryDays\":5}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('gigId', pm.response.json().data.gig._id);"
+            ] } }
+          ]
+        },
+        {
+          "name": "Create Gig as Client (should 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{clientToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] },
+            "body": { "mode": "raw", "raw": "{\"title\":\"x bad\",\"description\":\"This should be blocked because clients cannot create gigs at all.\",\"category\":\"Writing\",\"price\":10,\"deliveryDays\":1}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+          ]
+        },
+        {
+          "name": "List Gigs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+          ]
+        },
+        {
+          "name": "My Gigs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{freelancerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/gigs?mine=true", "host": ["{{baseUrl}}"], "path": ["api","gigs"], "query": [{ "key": "mine", "value": "true" }] }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+          ]
+        },
+        {
+          "name": "Get Gig By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+          ]
+        },
+        {
+          "name": "Update Gig (owner)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{freelancerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] },
+            "body": { "mode": "raw", "raw": "{\"price\":2000}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+          ]
+        },
+        {
+          "name": "Update Gig (non-owner, should 403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{clientToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] },
+            "body": { "mode": "raw", "raw": "{\"price\":9999}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+          ]
+        },
+        {
+          "name": "Delete Gig (owner)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{freelancerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+          ]
+        }
+      ]
+    }
+  ]
+}
