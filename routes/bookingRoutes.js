@@ -3,7 +3,8 @@ const express = require("express");
 const rateLimit = require("express-rate-limit");
 
 const {
-    createBooking
+    createBooking,
+    getMyBookings
 } = require("../controllers/bookingController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -40,5 +41,14 @@ router.post(
     validate(createBookingRules),
     createBooking
 );
-
+/**
+ * GET /api/bookings/my
+ * Clients and freelancers can view their own bookings.
+ */
+router.get(
+    "/my",
+    authMiddleware,
+    authorizeRoles("client", "freelancer"),
+    getMyBookings
+);
 module.exports = router;

@@ -118,6 +118,64 @@ const createBooking = async (req, res, next) => {
     }
 };
 
+/**
+ * GET /api/bookings/my
+ * Returns bookings associated with the logged-in user.
+ *
+ * Clients see bookings they created.
+ * Freelancers see bookings for their gigs.
+ */
+const getMyBookings = async (req, res, next) => {
+    try {
+        // Step 1: Identify the authenticated user.
+        const userId = req.user.id;
+        const userRole = req.user.role;
+
+        // Step 2: Apply role-based filtering.
+        const filter = {};
+
+        if (userRole === "client") {
+            filter.client = userId;
+        } else if (userRole === "freelancer") {
+            filter.freelancer = userId;
+        } else {
+            return next(
+                new AppError("Access denied.", 403)
+            );
+        }
+
+        // Step 3: Retrieve only this user's bookings.
+        const bookings = await Booking.find(filter)
+            .populate(
+                "gig",
+                "title category price deliveryDays"
+            )
+            .populate(
+                "client",
+                "fullName"
+            )
+            .populate(
+                "freelancer",
+                "fullName"
+            )
+            .sort({ createdAt: -1 });
+
+        // Step 4: Return the booking history.
+        return res.status(200).json({
+            success: true,
+            message: "Booking history retrieved successfully.",
+            data: {
+                bookings,
+                total: bookings.length
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
-    createBooking
+    createBooking,
+    getMyBookings
 };

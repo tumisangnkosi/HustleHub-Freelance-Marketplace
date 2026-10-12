@@ -325,6 +325,341 @@ it("rolls back the booking when transaction creation fails", async () => {
     expect(transactions).toHaveLength(0);
 });
 
-
     });
+
+describe("GET /api/bookings/my", () => {
+
+    it("allows a client to view their own bookings", async () => {
+
+        // Step 1: Register a freelancer.
+        const freelancer = await registerUser(
+            "freelancer",
+            "history.freelancer@example.com"
+        );
+
+        // Step 2: Register a client.
+        const client = await registerUser(
+            "client",
+            "history.client@example.com"
+        );
+
+        // Step 3: Freelancer creates a gig.
+        const gigResponse = await request(app)
+            .post("/api/gigs")
+            .set(
+                "Authorization",
+                `Bearer ${freelancer.token}`
+            )
+            .send({
+                title: "Website Design",
+                description:
+                    "I will design a professional website for your business.",
+                category: "Web Development",
+                price: 1800,
+                deliveryDays: 4
+            });
+
+        expect(gigResponse.status).toBe(201);
+
+        const gigId = gigResponse.body.data.gig._id;
+
+        // Step 4: Client books the gig.
+        const bookingResponse = await request(app)
+            .post("/api/bookings")
+            .set(
+                "Authorization",
+                `Bearer ${client.token}`
+            )
+            .send({ gigId });
+
+        expect(bookingResponse.status).toBe(201);
+
+        // Step 5: Client requests booking history.
+        const historyResponse = await request(app)
+            .get("/api/bookings/my")
+            .set(
+                "Authorization",
+                `Bearer ${client.token}`
+            );
+
+        // Step 6: Verify the booking history.
+        expect(historyResponse.status).toBe(200);
+        expect(historyResponse.body.success).toBe(true);
+
+        expect(historyResponse.body.data.total).toBe(1);
+        expect(historyResponse.body.data.bookings).toHaveLength(1);
+
+        // Step 7: Verify the correct booking was returned.
+        const booking = historyResponse.body.data.bookings[0];
+
+        expect(booking.client._id).toBe(client.user.id);
+        expect(booking.gig.title).toBe("Website Design");
+        expect(booking.amount).toBe(1800);
+        expect(booking.status).toBe("pending");
+    });
+
+it("allows a freelancer to view bookings for their gigs", async () => {
+
+    // Step 1: Register a freelancer.
+    const freelancer = await registerUser(
+        "freelancer",
+        "freelancer.history@example.com"
+    );
+
+    // Step 2: Register a client.
+    const client = await registerUser(
+        "client",
+        "client.freelancer.history@example.com"
+    );
+
+    // Step 3: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Mobile Application Development",
+            description:
+                "I will build a professional Android mobile application.",
+            category: "Mobile Development",
+            price: 3200,
+            deliveryDays: 7
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 4: Client books the freelancer's gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    // Step 5: Freelancer requests booking history.
+    const historyResponse = await request(app)
+        .get("/api/bookings/my")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        );
+
+    // Step 6: Verify the response.
+    expect(historyResponse.status).toBe(200);
+    expect(historyResponse.body.success).toBe(true);
+
+    expect(historyResponse.body.data.total).toBe(1);
+    expect(historyResponse.body.data.bookings).toHaveLength(1);
+
+    // Step 7: Confirm the booking belongs to this freelancer.
+    const booking = historyResponse.body.data.bookings[0];
+
+    expect(booking.freelancer._id)
+        .toBe(freelancer.user.id);
+
+    expect(booking.client._id)
+        .toBe(client.user.id);
+
+    expect(booking.gig.title)
+        .toBe("Mobile Application Development");
+
+    expect(booking.amount).toBe(3200);
+    expect(booking.status).toBe("pending");
+});
+
+it("prevents clients from viewing another client's bookings", async () => {
+
+    // Step 1: Register a freelancer.
+    const freelancer = await registerUser(
+        "freelancer",
+        "privacy.freelancer@example.com"
+    );
+
+    // Step 2: Register two different clients.
+    const clientA = await registerUser(
+        "client",
+        "privacy.clientA@example.com"
+    );
+
+    const clientB = await registerUser(
+        "client",
+        "privacy.clientB@example.com"
+    );
+
+    // Step 3: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Graphic Design Service",
+            description:
+                "I will create professional graphic designs for businesses.",
+            category: "Graphic Design",
+            price: 1500,
+            deliveryDays: 3
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 4: Client A books the gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${clientA.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    // Step 5: Client B requests their own booking history.
+    const response = await request(app)
+        .get("/api/bookings/my")
+        .set(
+            "Authorization",
+            `Bearer ${clientB.token}`
+        );
+
+    // Step 6: Client B must not see Client A's booking.
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.total).toBe(0);
+    expect(response.body.data.bookings).toEqual([]);
+
+    // Step 7: Confirm Client A's booking still exists.
+    const savedBooking = await Booking.findById(
+        bookingResponse.body.data.booking._id
+    );
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.client.toString())
+        .toBe(clientA.user.id);
+});
+
+it("prevents freelancers from viewing another freelancer's bookings", async () => {
+
+    // Step 1: Register two freelancers.
+    const freelancerA = await registerUser(
+        "freelancer",
+        "privacy.freelancerA@example.com"
+    );
+
+    const freelancerB = await registerUser(
+        "freelancer",
+        "privacy.freelancerB@example.com"
+    );
+
+    // Step 2: Register a client.
+    const client = await registerUser(
+        "client",
+        "privacy.freelancer.client@example.com"
+    );
+
+    // Step 3: Freelancer A creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancerA.token}`
+        )
+        .send({
+            title: "Website Development Service",
+            description:
+                "I will create a responsive website for your business.",
+            category: "Web Development",
+            price: 2000,
+            deliveryDays: 5
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 4: Client books Freelancer A's gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    // Step 5: Freelancer B requests their booking history.
+    const response = await request(app)
+        .get("/api/bookings/my")
+        .set(
+            "Authorization",
+            `Bearer ${freelancerB.token}`
+        );
+
+    // Step 6: Freelancer B must not see Freelancer A's booking.
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.total).toBe(0);
+    expect(response.body.data.bookings).toEqual([]);
+
+    // Step 7: Ensure Freelancer A's booking still exists.
+    const savedBooking = await Booking.findById(
+        bookingResponse.body.data.booking._id
+    );
+
+    expect(savedBooking).not.toBeNull();
+
+    expect(savedBooking.freelancer.toString())
+        .toBe(freelancerA.user.id);
+});
+
+it("rejects booking history requests without authentication", async () => {
+
+    // Send a request without a JWT.
+    const response = await request(app)
+        .get("/api/bookings/my");
+
+    // Authentication is required.
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+});
+
+it("returns an empty history when a client has no bookings", async () => {
+
+    // Step 1: Register a client.
+    const client = await registerUser(
+        "client",
+        "empty.history.client@example.com"
+    );
+
+    // Step 2: Retrieve the client's booking history.
+    const response = await request(app)
+        .get("/api/bookings/my")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        );
+
+    // Step 3: The request succeeds.
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+
+    // Step 4: No bookings should be returned.
+    expect(response.body.data.total).toBe(0);
+    expect(response.body.data.bookings).toEqual([]);
+});
+
+
+});
+
 });
