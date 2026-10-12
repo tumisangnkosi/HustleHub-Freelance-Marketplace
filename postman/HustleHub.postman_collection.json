@@ -4,10 +4,30 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "https://localhost:5000" },
-    { "key": "freelancerToken", "value": "" },
-    { "key": "clientToken", "value": "" },
-    { "key": "gigId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5000"
+    },
+    {
+      "key": "freelancerToken",
+      "value": ""
+    },
+    {
+      "key": "clientToken",
+      "value": ""
+    },
+    {
+      "key": "gigId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "cancellationBookingId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -17,30 +37,76 @@
           "name": "Register Freelancer",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
-            "body": { "mode": "raw", "raw": "{\"fullName\":\"Freelancer One\",\"email\":\"fl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"freelancer\"}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Freelancer One\",\"email\":\"fl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"freelancer\"}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": [
-              "pm.test('201 created', () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('freelancerToken', pm.response.json().data.token);"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('freelancerToken', pm.response.json().data.token);"
+                ]
+              }
+            }
           ]
         },
         {
           "name": "Register Client",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
-            "body": { "mode": "raw", "raw": "{\"fullName\":\"Client One\",\"email\":\"cl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"client\"}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Client One\",\"email\":\"cl1_{{$timestamp}}@test.com\",\"password\":\"Password123\",\"role\":\"client\"}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": [
-              "pm.test('201 created', () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('clientToken', pm.response.json().data.token);"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('clientToken', pm.response.json().data.token);"
+                ]
+              }
+            }
           ]
         }
       ]
@@ -53,17 +119,40 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{freelancerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] },
-            "body": { "mode": "raw", "raw": "{\"title\":\"Build a landing page\",\"description\":\"I will build a fully responsive landing page with modern tooling.\",\"category\":\"Web Development\",\"price\":1500,\"deliveryDays\":5}" }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Build a landing page\",\"description\":\"I will build a fully responsive landing page with modern tooling.\",\"category\":\"Web Development\",\"price\":1500,\"deliveryDays\":5}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": [
-              "pm.test('201', () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('gigId', pm.response.json().data.gig._id);"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('gigId', pm.response.json().data.gig._id);"
+                ]
+              }
+            }
           ]
         },
         {
@@ -71,45 +160,130 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{clientToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] },
-            "body": { "mode": "raw", "raw": "{\"title\":\"x bad\",\"description\":\"This should be blocked because clients cannot create gigs at all.\",\"category\":\"Writing\",\"price\":10,\"deliveryDays\":1}" }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"x bad\",\"description\":\"This should be blocked because clients cannot create gigs at all.\",\"category\":\"Writing\",\"price\":10,\"deliveryDays\":1}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
           "name": "List Gigs",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/gigs", "host": ["{{baseUrl}}"], "path": ["api","gigs"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs"
+              ]
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
           "name": "My Gigs",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{freelancerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/gigs?mine=true", "host": ["{{baseUrl}}"], "path": ["api","gigs"], "query": [{ "key": "mine", "value": "true" }] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs?mine=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs"
+              ],
+              "query": [
+                {
+                  "key": "mine",
+                  "value": "true"
+                }
+              ]
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
           "name": "Get Gig By Id",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs/{{gigId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs",
+                "{{gigId}}"
+              ]
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -117,14 +291,40 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{freelancerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] },
-            "body": { "mode": "raw", "raw": "{\"price\":2000}" }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs/{{gigId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs",
+                "{{gigId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"price\":2000}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -132,25 +332,610 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{clientToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] },
-            "body": { "mode": "raw", "raw": "{\"price\":9999}" }
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs/{{gigId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs",
+                "{{gigId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"price\":9999}"
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"gigId\":\"{{gigId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Booking created successfully\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.test(\"Booking starts pending\", () => {",
+                  "        pm.expect(response.data.booking.status).to.eql(\"pending\");",
+                  "    });",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        \"bookingId\",",
+                  "        response.data.booking._id",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
           ]
         },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "my"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Booking history retrieved\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const bookings = pm.response.json().data.bookings;",
+                  "",
+                  "    pm.test(\"Response contains bookings\", () => {",
+                  "        pm.expect(bookings).to.be.an(\"array\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Created booking appears in history\", () => {",
+                  "        const bookingId = pm.collectionVariables.get(\"bookingId\");",
+                  "",
+                  "        pm.expect(",
+                  "            bookings.some(booking => booking._id === bookingId)",
+                  "        ).to.eql(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"confirmed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Freelancer confirms booking\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const booking = pm.response.json().data.booking;",
+                  "",
+                  "    pm.test(\"Status is confirmed\", () => {",
+                  "        pm.expect(booking.status).to.eql(\"confirmed\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"completed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Freelancer completes booking\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const booking = pm.response.json().data.booking;",
+                  "",
+                  "    pm.test(\"Status is completed\", () => {",
+                  "        pm.expect(booking.status).to.eql(\"completed\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Booking for Cancellation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"gigId\":\"{{gigId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Cancellation booking created\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const booking = pm.response.json().data.booking;",
+                  "",
+                  "    pm.test(\"Cancellation booking starts pending\", () => {",
+                  "        pm.expect(booking.status).to.eql(\"pending\");",
+                  "    });",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        \"cancellationBookingId\",",
+                  "        booking._id",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{cancellationBookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{cancellationBookingId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"cancelled\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Client cancels booking\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const booking = pm.response.json().data.booking;",
+                  "",
+                  "    pm.test(\"Status is cancelled\", () => {",
+                  "        pm.expect(booking.status).to.eql(\"cancelled\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Get My Transactions - Client",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "my"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Client transaction history retrieved\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const transactions = pm.response.json().data.transactions;",
+                  "",
+                  "    pm.test(\"Response contains transactions\", () => {",
+                  "        pm.expect(transactions).to.be.an(\"array\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Completed and refunded transactions exist\", () => {",
+                  "        const statuses = transactions.map(",
+                  "            transaction => transaction.status",
+                  "        );",
+                  "",
+                  "        pm.expect(statuses).to.include(\"completed\");",
+                  "        pm.expect(statuses).to.include(\"refunded\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Transactions belong to the test bookings\", () => {",
+                  "        const bookingIds = transactions.map(",
+                  "            transaction => transaction.booking?._id",
+                  "                || transaction.booking",
+                  "        );",
+                  "",
+                  "        pm.expect(bookingIds).to.include(",
+                  "            pm.collectionVariables.get(\"bookingId\")",
+                  "        );",
+                  "",
+                  "        pm.expect(bookingIds).to.include(",
+                  "            pm.collectionVariables.get(\"cancellationBookingId\")",
+                  "        );",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Transactions - Freelancer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "my"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Freelancer transaction history retrieved\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const transactions = pm.response.json().data.transactions;",
+                  "",
+                  "    pm.test(\"Freelancer sees completed and refunded transactions\", () => {",
+                  "        const statuses = transactions.map(",
+                  "            transaction => transaction.status",
+                  "        );",
+                  "",
+                  "        pm.expect(statuses).to.include(\"completed\");",
+                  "        pm.expect(statuses).to.include(\"refunded\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Freelancer Income",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/income",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "income"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Freelancer income retrieved\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const income = pm.response.json().data.income;",
+                  "",
+                  "    pm.test(\"Non-refunded simulated revenue is correct\", () => {",
+                  "        pm.expect(income.totalIncome).to.eql(2000);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Completed transaction count is correct\", () => {",
+                  "        pm.expect(income.completedTransactions).to.eql(1);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Refunded transaction count is correct\", () => {",
+                  "        pm.expect(income.refundedTransactions).to.eql(1);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Refunded amount is correct\", () => {",
+                  "        pm.expect(income.refundedAmount).to.eql(2000);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client Cannot Access Freelancer Income",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/income",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "income"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Client cannot access freelancer income\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
         {
           "name": "Delete Gig (owner)",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{freelancerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/gigs/{{gigId}}", "host": ["{{baseUrl}}"], "path": ["api","gigs","{{gigId}}"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{freelancerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gigs/{{gigId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gigs",
+                "{{gigId}}"
+              ]
+            }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         }
       ]

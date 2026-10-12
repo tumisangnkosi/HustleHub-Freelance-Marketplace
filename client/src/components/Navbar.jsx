@@ -19,8 +19,22 @@ const Navbar = () => {
                     <>
                         <Link to="/my-gigs">My Gigs</Link>
                         <Link to="/gigs/new">Create Gig</Link>
+                        <Link to="/income">My Income</Link>
                     </>
                 )}
+
+{user && (
+    <Link to="/bookings">
+        {user.role === "freelancer"
+            ? "Received Bookings"
+            : "My Bookings"}
+    </Link>
+)}
+{user && (
+    <Link to="/transactions">
+        My Transactions
+    </Link>
+)}
                 {!user && (
                     <>
                         <Link to="/login">Login</Link>

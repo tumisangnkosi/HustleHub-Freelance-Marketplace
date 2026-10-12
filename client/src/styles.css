@@ -602,3 +602,80 @@ body {
         text-align: center;
     }
 }
+
+/* Booking confirmation message */
+.booking-success {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.booking-success p {
+    margin-bottom: 0.5rem;
+}
+
+/* Booking history */
+.booking-list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.booking-card {
+    padding: 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.booking-card h3 {
+    margin-top: 0;
+}
+
+.booking-card p {
+    margin: 0.5rem 0;
+}
+
+.booking-status {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+    background: #fce7f3;
+    color: #9d174d;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+/* Freelancer income dashboard */
+.income-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+    );
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.income-card {
+    padding: 1.5rem;
+    border: 1px solid #fbcfe8;
+    border-radius: 10px;
+    background-color: #fff1f7;
+}
+
+.income-card h3 {
+    margin-top: 0;
+    color: #9d174d;
+    font-size: 1rem;
+}
+
+.income-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #831843;
+    margin-bottom: 0;
+}

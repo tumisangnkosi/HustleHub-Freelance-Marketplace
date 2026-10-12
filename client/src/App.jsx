@@ -8,6 +8,9 @@ import Gigs from "./pages/Gigs";
 import GigDetail from "./pages/GigDetail";
 import MyGigs from "./pages/MyGigs";
 import GigForm from "./pages/GigForm";
+import MyBookings from "./pages/MyBookings";
+import MyTransactions from "./pages/MyTransactions";
+import FreelancerIncome from "./pages/FreelancerIncome";
 
 const App = () => (
     <>
@@ -18,6 +21,35 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/gigs" element={<Gigs />} />
             <Route path="/gigs/:id" element={<GigDetail />} />
+
+<Route
+    path="/bookings"
+    element={
+        <ProtectedRoute allowedRoles={["client", "freelancer"]}>
+            <MyBookings />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/transactions"
+    element={
+        <ProtectedRoute allowedRoles={["client", "freelancer"]}>
+            <MyTransactions />
+        </ProtectedRoute>
+    }
+/>
+
+<Route
+    path="/income"
+    element={
+        <ProtectedRoute allowedRoles={["freelancer"]}>
+            <FreelancerIncome />
+        </ProtectedRoute>
+    }
+/>
+
+
 
             <Route path="/my-gigs" element={
                 <ProtectedRoute allowedRoles={["freelancer"]}>
