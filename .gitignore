@@ -11,3 +11,8 @@ node_modules/
 npm-debug.log*
 
 cert/*.key
+cert/*.backup
+
+# Local Postman backups and generated Newman reports
+postman/*.backup.json
+reports/
