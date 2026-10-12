@@ -175,7 +175,182 @@ const getMyBookings = async (req, res, next) => {
     }
 };
 
+/**
+ * PATCH /api/bookings/:id/status
+ * Allows authorised users to update booking status.
+ */
+const updateBookingStatus = async (req, res, next) => {
+    try {
+        // Step 1: Get the booking ID and requested status.
+        const { id } = req.params;
+        const { status } = req.body;
+
+        const userId = req.user.id;
+        const userRole = req.user.role;
+
+        // Step 2: Validate the booking ID.
+        if (!mongoose.isValidObjectId(id)) {
+            return next(
+                new AppError("Invalid booking ID.", 400)
+            );
+        }
+
+        // Step 3: Check the requested status.
+        const allowedStatuses = [
+            "confirmed",
+            "completed",
+            "cancelled"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return next(
+                new AppError("Invalid booking status.", 400)
+            );
+        }
+
+        // Step 4: Start a MongoDB transaction.
+        const session = await mongoose.startSession();
+
+        let updatedBooking;
+
+        try {
+            await session.withTransaction(async () => {
+
+                // Find the booking inside the transaction.
+                const booking = await Booking.findById(id)
+                    .session(session);
+
+                if (!booking) {
+                    throw new AppError(
+                        "Booking not found.",
+                        404
+                    );
+                }
+
+                // Step 5: Check ownership.
+                const isClient =
+                    userRole === "client" &&
+                    booking.client.toString() === userId;
+
+                const isFreelancer =
+                    userRole === "freelancer" &&
+                    booking.freelancer.toString() === userId;
+
+                if (!isClient && !isFreelancer) {
+                    throw new AppError(
+                        "You cannot modify this booking.",
+                        403
+                    );
+                }
+
+                // Step 6: Check valid status transitions.
+                let permitted = false;
+
+                if (
+                    isFreelancer &&
+                    booking.status === "pending" &&
+                    status === "confirmed"
+                ) {
+                    permitted = true;
+                }
+
+                if (
+                    isFreelancer &&
+                    booking.status === "confirmed" &&
+                    status === "completed"
+                ) {
+                    permitted = true;
+                }
+
+                if (
+                    isClient &&
+                    booking.status === "pending" &&
+                    status === "cancelled"
+                ) {
+                    permitted = true;
+                }
+
+                if (!permitted) {
+                    throw new AppError(
+                        "This booking status change is not allowed.",
+                        409
+                    );
+                }
+
+                // Step 7: Update only when the original
+                // status still matches.
+                updatedBooking = await Booking.findOneAndUpdate(
+                    {
+                        _id: booking._id,
+                        status: booking.status
+                    },
+                    {
+                        $set: { status }
+                    },
+                    {
+                        new: true,
+                        runValidators: true,
+                        session
+                    }
+                );
+
+                if (!updatedBooking) {
+                    throw new AppError(
+                        "Booking status changed. Please try again.",
+                        409
+                    );
+                }
+
+                // Step 8: Refund the simulated transaction
+                // when the client cancels a booking.
+                if (status === "cancelled") {
+                    const result = await Transaction.updateOne(
+                        {
+                            booking: booking._id,
+                            status: "completed"
+                        },
+                        {
+                            $set: { status: "refunded" }
+                        },
+                        { session }
+                    );
+
+                    if (result.modifiedCount !== 1) {
+                        throw new AppError(
+                            "Booking transaction could not be refunded.",
+                            409
+                        );
+                    }
+                }
+            });
+
+        } finally {
+            await session.endSession();
+        }
+
+        // Step 9: Record successful status update.
+        logger.info("Booking status updated", {
+            bookingId: id,
+            updatedBy: userId,
+            status
+        });
+
+        // Step 10: Return the updated booking.
+        return res.status(200).json({
+            success: true,
+            message: "Booking status updated successfully.",
+            data: {
+                booking: updatedBooking
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createBooking,
-    getMyBookings
+    getMyBookings,
+    updateBookingStatus
 };

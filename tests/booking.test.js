@@ -659,7 +659,672 @@ it("returns an empty history when a client has no bookings", async () => {
     expect(response.body.data.bookings).toEqual([]);
 });
 
-
 });
 
+describe("PATCH /api/bookings/:id/status", () => {
+
+    it("allows a freelancer to confirm their own booking", async () => {
+
+        // Step 1: Register freelancer and client.
+        const freelancer = await registerUser(
+            "freelancer",
+            "status.freelancer@example.com"
+        );
+
+        const client = await registerUser(
+            "client",
+            "status.client@example.com"
+        );
+
+        // Step 2: Freelancer creates a gig.
+        const gigResponse = await request(app)
+            .post("/api/gigs")
+            .set(
+                "Authorization",
+                `Bearer ${freelancer.token}`
+            )
+            .send({
+                title: "Professional Website Development",
+                description:
+                    "I will build a responsive website for your business.",
+                category: "Web Development",
+                price: 2500,
+                deliveryDays: 5
+            });
+
+        expect(gigResponse.status).toBe(201);
+
+        const gigId = gigResponse.body.data.gig._id;
+
+        // Step 3: Client books the gig.
+        const bookingResponse = await request(app)
+            .post("/api/bookings")
+            .set(
+                "Authorization",
+                `Bearer ${client.token}`
+            )
+            .send({ gigId });
+
+        expect(bookingResponse.status).toBe(201);
+
+        const bookingId =
+            bookingResponse.body.data.booking._id;
+
+        // Step 4: Freelancer confirms booking.
+        const response = await request(app)
+            .patch(`/api/bookings/${bookingId}/status`)
+            .set(
+                "Authorization",
+                `Bearer ${freelancer.token}`
+            )
+            .send({
+                status: "confirmed"
+            });
+
+        // Step 5: Check the response.
+        expect(response.status).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(response.body.data.booking.status)
+            .toBe("confirmed");
+
+        // Step 6: Confirm MongoDB saved the new status.
+        const savedBooking = await Booking.findById(
+            bookingId
+        );
+
+        expect(savedBooking.status).toBe("confirmed");
+    });
+
+it("allows a freelancer to complete a confirmed booking", async () => {
+
+    // Step 1: Register a freelancer and client.
+    const freelancer = await registerUser(
+        "freelancer",
+        "complete.freelancer@example.com"
+    );
+
+    const client = await registerUser(
+        "client",
+        "complete.client@example.com"
+    );
+
+    // Step 2: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Mobile Application Development",
+            description:
+                "I will develop a professional Android application.",
+            category: "Mobile Development",
+            price: 3500,
+            deliveryDays: 7
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 3: Client creates a booking.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId =
+        bookingResponse.body.data.booking._id;
+
+    // Step 4: Freelancer confirms the booking.
+    const confirmResponse = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            status: "confirmed"
+        });
+
+    expect(confirmResponse.status).toBe(200);
+
+    expect(confirmResponse.body.data.booking.status)
+        .toBe("confirmed");
+
+    // Step 5: Freelancer completes the booking.
+    const completeResponse = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            status: "completed"
+        });
+
+    // Step 6: Verify the response.
+    expect(completeResponse.status).toBe(200);
+    expect(completeResponse.body.success).toBe(true);
+
+    expect(completeResponse.body.data.booking.status)
+        .toBe("completed");
+
+    // Step 7: Verify MongoDB saved the final status.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.status).toBe("completed");
+});
+
+it("allows a client to cancel a pending booking and refunds the transaction", async () => {
+
+    // Step 1: Register a freelancer and client.
+    const freelancer = await registerUser(
+        "freelancer",
+        "cancel.freelancer@example.com"
+    );
+
+    const client = await registerUser(
+        "client",
+        "cancel.client@example.com"
+    );
+
+    // Step 2: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Graphic Design Service",
+            description:
+                "I will create professional graphic designs for businesses.",
+            category: "Graphic Design",
+            price: 1800,
+            deliveryDays: 4
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 3: Client books the gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId = bookingResponse.body.data.booking._id;
+
+    // Step 4: Verify the initial transaction.
+    const originalTransaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(originalTransaction).not.toBeNull();
+    expect(originalTransaction.status).toBe("completed");
+
+    // Step 5: Client cancels the booking.
+    const cancelResponse = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({
+            status: "cancelled"
+        });
+
+    // Step 6: Check the API response.
+    expect(cancelResponse.status).toBe(200);
+    expect(cancelResponse.body.success).toBe(true);
+
+    expect(cancelResponse.body.data.booking.status)
+        .toBe("cancelled");
+
+    // Step 7: Verify the booking was cancelled.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.status).toBe("cancelled");
+
+    // Step 8: Verify the simulated refund.
+    const refundedTransaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(refundedTransaction).not.toBeNull();
+    expect(refundedTransaction.status).toBe("refunded");
+
+    // Step 9: Confirm the transaction amount stays unchanged.
+    expect(refundedTransaction.amount).toBe(1800);
+});
+
+it("prevents a freelancer from updating another freelancer's booking", async () => {
+
+    // Step 1: Register two freelancers.
+    const freelancerA = await registerUser(
+        "freelancer",
+        "status.owner@example.com"
+    );
+
+    const freelancerB = await registerUser(
+        "freelancer",
+        "status.other@example.com"
+    );
+
+    // Step 2: Register a client.
+    const client = await registerUser(
+        "client",
+        "status.ownership.client@example.com"
+    );
+
+    // Step 3: Freelancer A creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancerA.token}`
+        )
+        .send({
+            title: "Website Development Service",
+            description:
+                "I will build a professional responsive website for your business.",
+            category: "Web Development",
+            price: 2800,
+            deliveryDays: 5
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 4: Client books Freelancer A's gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId = bookingResponse.body.data.booking._id;
+
+    // Step 5: Freelancer B tries to confirm the booking.
+    const response = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${freelancerB.token}`
+        )
+        .send({
+            status: "confirmed"
+        });
+
+    // Step 6: The API must reject the request.
+    expect(response.status).toBe(403);
+    expect(response.body.success).toBe(false);
+
+    // Step 7: The booking must remain pending.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.status).toBe("pending");
+    expect(savedBooking.freelancer.toString())
+        .toBe(freelancerA.user.id);
+
+    // Step 8: The transaction must remain unchanged.
+    const transaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(transaction).not.toBeNull();
+    expect(transaction.status).toBe("completed");
+});
+
+it("prevents a client from cancelling another client's booking", async () => {
+
+    // Step 1: Register a freelancer.
+    const freelancer = await registerUser(
+        "freelancer",
+        "client.owner.freelancer@example.com"
+    );
+
+    // Step 2: Register two different clients.
+    const clientA = await registerUser(
+        "client",
+        "booking.owner.client@example.com"
+    );
+
+    const clientB = await registerUser(
+        "client",
+        "booking.other.client@example.com"
+    );
+
+    // Step 3: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Graphic Design Package",
+            description:
+                "I will create professional branding designs for your business.",
+            category: "Graphic Design",
+            price: 1900,
+            deliveryDays: 4
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 4: Client A books the gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${clientA.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId = bookingResponse.body.data.booking._id;
+
+    // Step 5: Client B attempts to cancel Client A's booking.
+    const response = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${clientB.token}`
+        )
+        .send({
+            status: "cancelled"
+        });
+
+    // Step 6: The request must be rejected.
+    expect(response.status).toBe(403);
+    expect(response.body.success).toBe(false);
+
+    // Step 7: Verify the booking was not cancelled.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.status).toBe("pending");
+
+    expect(savedBooking.client.toString())
+        .toBe(clientA.user.id);
+
+    // Step 8: Verify the simulated transaction was not refunded.
+    const transaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(transaction).not.toBeNull();
+    expect(transaction.status).toBe("completed");
+});
+
+it("prevents completing a booking before confirmation", async () => {
+
+    // Step 1: Register a freelancer and client.
+    const freelancer = await registerUser(
+        "freelancer",
+        "transition.freelancer@example.com"
+    );
+
+    const client = await registerUser(
+        "client",
+        "transition.client@example.com"
+    );
+
+    // Step 2: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Website Maintenance Service",
+            description:
+                "I will maintain and update your professional website.",
+            category: "Web Development",
+            price: 2200,
+            deliveryDays: 5
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 3: Client creates a pending booking.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId = bookingResponse.body.data.booking._id;
+
+    // Step 4: Freelancer attempts to skip confirmation.
+    const response = await request(app)
+        .patch(`/api/bookings/${bookingId}/status`)
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({ status: "completed" });
+
+    // Step 5: The transition must be rejected.
+    expect(response.status).toBe(409);
+    expect(response.body.success).toBe(false);
+
+    // Step 6: Booking must remain pending.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking.status).toBe("pending");
+
+    // Step 7: Transaction must remain unchanged.
+    const transaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(transaction).not.toBeNull();
+    expect(transaction.status).toBe("completed");
+});
+
+it("rejects booking status updates without authentication", async () => {
+
+    // Step 1: Send a PATCH request without a JWT.
+    const response = await request(app)
+        .patch(
+            "/api/bookings/507f1f77bcf86cd799439011/status"
+        )
+        .send({
+            status: "confirmed"
+        });
+
+    // Step 2: Authentication must be required.
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+
+    // Step 3: No booking should have been modified.
+    const bookings = await Booking.find({});
+
+    expect(bookings).toHaveLength(0);
+});
+
+it("rejects an invalid booking ID", async () => {
+
+    // Step 1: Register a freelancer.
+    const freelancer = await registerUser(
+        "freelancer",
+        "invalid.status.id@example.com"
+    );
+
+    // Step 2: Attempt to update an invalid booking ID.
+    const response = await request(app)
+        .patch("/api/bookings/not-a-valid-id/status")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            status: "confirmed"
+        });
+
+    // Step 3: Input validation must reject the ID.
+    expect(response.status).toBe(422);
+    expect(response.body.success).toBe(false);
+
+    expect(response.body.errors.length)
+        .toBeGreaterThan(0);
+});
+
+it("rejects unsupported booking statuses", async () => {
+
+    // Step 1: Register a freelancer.
+    const freelancer = await registerUser(
+        "freelancer",
+        "invalid.status.value@example.com"
+    );
+
+    // Step 2: Submit an unsupported status.
+    const response = await request(app)
+        .patch(
+            "/api/bookings/507f1f77bcf86cd799439011/status"
+        )
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            status: "approved"
+        });
+
+    // Step 3: Validation must reject the status.
+    expect(response.status).toBe(422);
+    expect(response.body.success).toBe(false);
+
+    expect(response.body.errors.length)
+        .toBeGreaterThan(0);
+});
+
+it("rolls back cancellation when the simulated refund fails", async () => {
+
+    // Step 1: Register freelancer and client.
+    const freelancer = await registerUser(
+        "freelancer",
+        "refund.failure.freelancer@example.com"
+    );
+
+    const client = await registerUser(
+        "client",
+        "refund.failure.client@example.com"
+    );
+
+    // Step 2: Freelancer creates a gig.
+    const gigResponse = await request(app)
+        .post("/api/gigs")
+        .set(
+            "Authorization",
+            `Bearer ${freelancer.token}`
+        )
+        .send({
+            title: "Website Development Service",
+            description:
+                "I will develop a professional responsive business website.",
+            category: "Web Development",
+            price: 2500,
+            deliveryDays: 5
+        });
+
+    expect(gigResponse.status).toBe(201);
+
+    const gigId = gigResponse.body.data.gig._id;
+
+    // Step 3: Client books the gig.
+    const bookingResponse = await request(app)
+        .post("/api/bookings")
+        .set(
+            "Authorization",
+            `Bearer ${client.token}`
+        )
+        .send({ gigId });
+
+    expect(bookingResponse.status).toBe(201);
+
+    const bookingId = bookingResponse.body.data.booking._id;
+
+    // Step 4: Simulate a failed refund update.
+    const refundSpy = jest
+        .spyOn(Transaction, "updateOne")
+        .mockResolvedValueOnce({
+            acknowledged: true,
+            matchedCount: 0,
+            modifiedCount: 0
+        });
+
+    let response;
+
+    try {
+        // Step 5: Client attempts to cancel.
+        response = await request(app)
+            .patch(`/api/bookings/${bookingId}/status`)
+            .set(
+                "Authorization",
+                `Bearer ${client.token}`
+            )
+            .send({
+                status: "cancelled"
+            });
+    } finally {
+        // Restore the original database method.
+        refundSpy.mockRestore();
+    }
+
+    // Step 6: Refund failure must be reported.
+    expect(response.status).toBe(409);
+    expect(response.body.success).toBe(false);
+
+    // Step 7: Booking must remain pending.
+    const savedBooking = await Booking.findById(bookingId);
+
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking.status).toBe("pending");
+
+    // Step 8: Transaction must remain completed.
+    const savedTransaction = await Transaction.findOne({
+        booking: bookingId
+    });
+
+    expect(savedTransaction).not.toBeNull();
+    expect(savedTransaction.status).toBe("completed");
+});
+
+
+
+});
 });
