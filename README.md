@@ -158,12 +158,12 @@ Security is the cornerstone of this system (OWASP, 2023; NIST, 2024). Each desig
 | **Input Validation**          | Strict, schema-based validation (NPM, 2024; OWASP, 2023).                                                                                  | This is the first line of defense against many injection attacks. By defining a strict schema, we reject any malformed data before it can be processed by the application logic. This also prevents denial-of-service (DoS) attacks caused by processing oversized or malformed payloads (OWASP, 2023).                                                                                             |
 | **Controlled Error Handling** | Centralized Error Handler that sanitizes all error responses (Node.js, 2024; OWASP, 2023).                                                 | Exposing internal server details (stack traces, file paths, database structure) in error responses is a massive security risk (OWASP, 2023). It provides attackers with valuable reconnaissance information. By controlling the error output, we give the client only the information they need to correct their request, while all internal errors are logged to a secure server log (NIST, 2024). |
 | **Security Headers**          | Helmet.js middleware (Helmet.js, 2024; OWASP, 2023).                                                                                       | This is a "security blanket" that helps protect against several well-known web vulnerabilities by setting standard HTTP headers (Helmet.js, 2024). For example, it sets `X-Frame-Options` to prevent clickjacking and `X-XSS-Protection` to mitigate cross-site scripting (XSS) attacks (OWASP, 2023; Mozilla Developer Network, 2024).                                                             |
-| **Brute-Force Protection**    | Rate Limiting on authentication endpoints (Cloudflare, 2024; OWASP, 2023).                                                                 | Login and registration endpoints are prime targets for brute-force password guessing attacks (OWASP, 2023; NIST, 2024). Rate limiting restricts the number of attempts an attacker can make from a single IP address, significantly reducing the viability of such an attack (Cloudflare, 2024; OWASP, 2023).    
+| **Brute-Force Protection**    | Rate Limiting on authentication endpoints (Cloudflare, 2024; OWASP, 2023).                                                                 | Login and registration endpoints are prime targets for brute-force password guessing attacks (OWASP, 2023; NIST, 2024). Rate limiting restricts the number of attempts an attacker can make from a single IP address, significantly reducing the viability of such an attack (Cloudflare, 2024; OWASP, 2023).
 |
 
 ---
 
-## Screenshots of API validation responses 
+## Screenshots of API validation responses
 
 Register
 <img width="975" height="522" alt="image" src="https://github.com/user-attachments/assets/551d0aca-63fd-44da-9148-b676a00f4e90" />
@@ -352,6 +352,79 @@ Run the automated tests with:
 
 ```bash
 npm test
+```
+
+---
+
+## Part 2 - Booking and Simulated Transaction Implementation (Member 3)
+
+The Part 2 application extends HustleHub+ with booking management and simulated transactions. Clients can request freelance services, while freelancers can manage the bookings they receive. Transactions are **simulated**; the application does not process real payments.
+
+### Booking Features
+
+- Clients can create bookings for available gigs.
+- Authenticated clients and freelancers can view their own bookings.
+- Freelancers can confirm pending bookings and mark confirmed bookings as completed.
+- Clients can cancel pending bookings, which triggers the corresponding simulated refund.
+- Booking actions are protected using JWT authentication and role-based authorization.
+
+**Booking lifecycle:** `pending` → `confirmed` → `completed`, or `pending` → `cancelled`.
+
+### Booking API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/bookings` | Create a booking for a gig |
+| `GET` | `/api/bookings/my` | Retrieve bookings associated with the logged-in user |
+| `PATCH` | `/api/bookings/:id/status` | Confirm, complete, or cancel a booking as permitted by the user's role |
+
+### Simulated Transaction Features
+
+- A simulated transaction is recorded when a booking is created.
+- Clients and freelancers can view transactions associated with their bookings.
+- Cancelling a pending booking records a simulated refund.
+- Freelancers can view a summary of non-refunded income and refunded transaction totals.
+- Client accounts cannot access the freelancer income endpoint (`403 Forbidden`).
+
+### Transaction API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/transactions/my` | Retrieve the logged-in user's transactions |
+| `GET` | `/api/transactions/income` | Retrieve simulated income figures for a freelancer |
+
+### Frontend Integration
+
+The React frontend includes booking actions on gig details, a **My Bookings** page, a **My Transactions** page, and a **Freelancer Income** view. The interface displays available actions according to the authenticated user's role and the booking status.
+
+### Automated Testing and Results
+
+The booking and transaction implementation was checked using automated backend and frontend tests, manual full-stack testing, and a Postman collection executed with Newman. The successful local Newman run on **12 October 2026** recorded:
+
+| Test metric | Result |
+| --- | ---: |
+| API requests | 20 passed, 0 failed |
+| Test assertions | 35 passed, 0 failed |
+| Total run time | Approximately 2.6 seconds |
+
+The Postman collection includes **Auth (2)**, **Gigs (7)**, **Bookings (6)**, **Transactions (4)**, and **Cleanup (1)** requests. It tests successful booking creation, confirmation, completion and cancellation, transaction history, income/refund totals, and a client's forbidden access to freelancer income.
+
+**Run Newman** from the repository root, with the local backend running over HTTPS and MongoDB configured for transactions:
+
+```bash
+NODE_EXTRA_CA_CERTS="$(pwd)/cert/server.crt" npx newman run postman/HustleHub.postman_collection.json
+```
+
+Use a **local development database** because these tests create and modify records. Provide a valid local HTTPS certificate; do not commit private keys or authentication tokens.
+
+**Testing resources:**
+
+- [Booking and transaction testing documentation](docs/booking-transactions-testing.md)
+- [Postman collection](postman/HustleHub.postman_collection.json)
+- [Collection update script](postman/addBookingTransactionTests.js)
+
+---
+
 ## 5. References
 
 Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 2 September 2026).
