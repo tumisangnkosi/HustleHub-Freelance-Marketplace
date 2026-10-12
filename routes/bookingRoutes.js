@@ -23,7 +23,6 @@ const router = express.Router();
 // Limit booking requests to prevent abuse.
 const bookingRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    
      // Use a higher limit only during automated tests.
     // Production remains limited to 10 requests.
     limit: process.env.NODE_ENV === "test" ? 1000 : 10,
