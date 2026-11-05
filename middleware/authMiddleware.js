@@ -1,4 +1,21 @@
 const jwt = require("jsonwebtoken");
+const logger = require("../utils/logger");
+
+// Sends a 401 response and records why the request was rejected.
+// The tokens themselves are NEVER written to the log.
+const reject = (req, res, message, reason) => {
+    logger.warn("Authentication rejected", {
+        reason,
+        method: req.method,
+        path: req.originalUrl,
+        ip: req.ip
+    });
+
+    return res.status(401).json({
+        success: false,
+        message
+    });
+};
 
 const authMiddleware = (req, res, next) => {
 
@@ -10,18 +27,20 @@ const authMiddleware = (req, res, next) => {
 
         // Check that the header exists
         if (!authHeader) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required."
-            });
+            return reject(
+                req, res,
+                "Authentication required.",
+                "missing_header"
+            );
         }
 
         // Check Bearer format
         if (!authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid authentication format."
-            });
+            return reject(
+                req, res,
+                "Invalid authentication format.",
+                "invalid_format"
+            );
         }
 
         // Extract JWT
@@ -29,26 +48,28 @@ const authMiddleware = (req, res, next) => {
             authHeader.split(" ")[1];
 
         if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication token missing."
-            });
+            return reject(
+                req, res,
+                "Authentication token missing.",
+                "missing_token"
+            );
         }
 
         // Verify JWT
-      const decoded = jwt.verify(
-    token,
-    process.env.JWT_SECRET,
-    {
-        issuer:
-            process.env.JWT_ISSUER ||
-            "hustlehub-api",
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET,
+            {
+                issuer:
+                    process.env.JWT_ISSUER ||
+                    "hustlehub-api",
 
-        audience:
-            process.env.JWT_AUDIENCE ||
-            "hustlehub-users"
-    }
-);
+                audience:
+                    process.env.JWT_AUDIENCE ||
+                    "hustlehub-users"
+            }
+        );
+
         // Store decoded user information
         // so protected routes can access it
         req.user = decoded;
@@ -59,23 +80,26 @@ const authMiddleware = (req, res, next) => {
     } catch (error) {
 
         if (error.name === "TokenExpiredError") {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication token has expired."
-            });
+            return reject(
+                req, res,
+                "Authentication token has expired.",
+                "token_expired"
+            );
         }
 
         if (error.name === "JsonWebTokenError") {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid authentication token."
-            });
+            return reject(
+                req, res,
+                "Invalid authentication token.",
+                "invalid_token"
+            );
         }
 
-        return res.status(401).json({
-            success: false,
-            message: "Authentication failed."
-        });
+        return reject(
+            req, res,
+            "Authentication failed.",
+            "unknown_error"
+        );
     }
 };
 
