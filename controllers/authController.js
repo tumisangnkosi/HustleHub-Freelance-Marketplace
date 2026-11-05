@@ -11,6 +11,10 @@ const register = async (req, res, next) => {
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
+            logger.warn("Registration rejected: email already exists", {
+                email,
+                ip: req.ip
+            });
             return next(new AppError("An account with this email already exists.", 409));
         }
 
@@ -22,7 +26,12 @@ const register = async (req, res, next) => {
         });
 
         const token = generateToken(user);
-        logger.info("User registered", { userId: user._id, email: user.email });
+        logger.info("User registered", {
+            userId: user._id.toString(),
+            email: user.email,
+            role: user.role,
+            ip: req.ip
+        });
 
         return res.status(201).json({
             success: true,
@@ -43,13 +52,33 @@ const login = async (req, res, next) => {
 
         const user = await User.findOne({ email }).select("+password");
 
-        if (!user || !(await user.comparePassword(password))) {
-            logger.warn("Failed login attempt", { email });
+        // Log WHY the login failed (for the security team), but always send
+        // the same generic message to the client so attackers learn nothing.
+        if (!user) {
+            logger.warn("Failed login attempt", {
+                email,
+                reason: "unknown_email",
+                ip: req.ip
+            });
+            return next(new AppError("Invalid email or password.", 401));
+        }
+
+        if (!(await user.comparePassword(password))) {
+            logger.warn("Failed login attempt", {
+                email,
+                userId: user._id.toString(),
+                reason: "invalid_password",
+                ip: req.ip
+            });
             return next(new AppError("Invalid email or password.", 401));
         }
 
         const token = generateToken(user);
-        logger.info("User logged in", { userId: user._id });
+        logger.info("User logged in", {
+            userId: user._id.toString(),
+            role: user.role,
+            ip: req.ip
+        });
 
         return res.status(200).json({
             success: true,
