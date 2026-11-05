@@ -32,6 +32,12 @@ const createBooking = async (req, res, next) => {
         const gig = await Gig.findById(gigId);
 
         if (!gig) {
+            logger.warn("Booking rejected: gig not found", {
+                gigId,
+                clientId: req.user.id,
+                ip: req.ip
+            });
+
             return next(
                 new AppError("Gig not found.", 404)
             );
@@ -41,6 +47,12 @@ const createBooking = async (req, res, next) => {
         if (
             gig.freelancer.toString() === req.user.id
         ) {
+            logger.warn("Booking rejected: self-booking attempt", {
+                gigId,
+                userId: req.user.id,
+                ip: req.ip
+            });
+
             return next(
                 new AppError(
                     "You cannot book your own gig.",
@@ -96,11 +108,25 @@ const createBooking = async (req, res, next) => {
             await session.endSession();
         }
 
-        // Step 7: Log the successful operation.
+        // Step 7: Log the successful operations.
         logger.info("Booking created", {
             bookingId: booking._id.toString(),
+            gigId: gig._id.toString(),
             clientId,
-            freelancerId: freelancerId.toString()
+            freelancerId: freelancerId.toString(),
+            amount
+        });
+
+        // Every financial record is logged so that money movements
+        // can be audited later.
+        logger.info("Transaction recorded", {
+            transactionId: transaction._id.toString(),
+            bookingId: booking._id.toString(),
+            clientId,
+            freelancerId: freelancerId.toString(),
+            amount,
+            status: transaction.status,
+            paymentMethod: transaction.paymentMethod
         });
 
         // Step 8: Send confirmation to the client.
@@ -212,6 +238,7 @@ const updateBookingStatus = async (req, res, next) => {
         const session = await mongoose.startSession();
 
         let updatedBooking;
+        let refundedTransactionAmount = null;
 
         try {
             await session.withTransaction(async () => {
@@ -237,6 +264,13 @@ const updateBookingStatus = async (req, res, next) => {
                     booking.freelancer.toString() === userId;
 
                 if (!isClient && !isFreelancer) {
+                    logger.warn("Unauthorised booking update attempt", {
+                        bookingId: id,
+                        attemptedBy: userId,
+                        role: userRole,
+                        ip: req.ip
+                    });
+
                     throw new AppError(
                         "You cannot modify this booking.",
                         403
@@ -271,6 +305,13 @@ const updateBookingStatus = async (req, res, next) => {
                 }
 
                 if (!permitted) {
+                    logger.warn("Invalid booking status change rejected", {
+                        bookingId: id,
+                        attemptedBy: userId,
+                        from: booking.status,
+                        to: status
+                    });
+
                     throw new AppError(
                         "This booking status change is not allowed.",
                         409
@@ -321,6 +362,8 @@ const updateBookingStatus = async (req, res, next) => {
                             409
                         );
                     }
+
+                    refundedTransactionAmount = booking.amount;
                 }
             });
 
@@ -334,6 +377,16 @@ const updateBookingStatus = async (req, res, next) => {
             updatedBy: userId,
             status
         });
+
+        // A cancellation also refunds the simulated transaction.
+        if (refundedTransactionAmount !== null) {
+            logger.info("Transaction refunded", {
+                bookingId: id,
+                refundedBy: userId,
+                amount: refundedTransactionAmount,
+                status: "refunded"
+            });
+        }
 
         // Step 10: Return the updated booking.
         return res.status(200).json({
