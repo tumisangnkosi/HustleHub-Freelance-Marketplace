@@ -61,6 +61,8 @@ app.use((req, res, next) => {
 // Authentication routes
 app.use("/api/auth", authRoutes);
 
+// Gig routes
+
 app.use("/api/gigs", gigRoutes);
 // Booking and simulated transaction routes
 app.use("/api/bookings", bookingRoutes);
