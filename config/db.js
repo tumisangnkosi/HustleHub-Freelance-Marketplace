@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const logger = require("../utils/logger");
 
 const connectDB = async () => {
     try {
@@ -6,17 +7,17 @@ const connectDB = async () => {
             process.env.MONGO_URI
         );
 
-        console.log(
-            `MongoDB connected: ${connection.connection.host}`
-        );
+        logger.info("MongoDB connected", {
+            host: connection.connection.host
+        });
+
     } catch (error) {
-        console.error(
-            "MongoDB connection failed:"
-        );
+        logger.error("MongoDB connection failed", {
+            message: error.message
+        });
 
-        console.error(error.message);
-
-        process.exit(1);
+        // Give Winston a moment to flush to disk, then exit.
+        setTimeout(() => process.exit(1), 500);
     }
 };
 
