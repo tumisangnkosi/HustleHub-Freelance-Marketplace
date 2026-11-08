@@ -74,3 +74,35 @@ jobs:
           name: hustlehub-frontend-build
           path: client/dist/
           if-no-files-found: error
+
+  semgrep-analysis:
+    name: Semgrep Static Security Analysis
+    runs-on: ubuntu-latest
+
+    container:
+      image: semgrep/semgrep:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep security scan
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/owasp-top-ten \
+            --exclude node_modules \
+            --exclude client/node_modules \
+            --exclude client/dist \
+            --error \
+            --json \
+            --output semgrep-results.json \
+            .
+
+      - name: Upload Semgrep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-security-results
+          path: semgrep-results.json
+          if-no-files-found: warn
