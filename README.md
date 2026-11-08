@@ -427,6 +427,7 @@ Use a **local development database** because these tests create and modify recor
 
 ---
 
+
 ## POE: DevSecOps, Monitoring and Finalisation
 ## MEMBER 2 (CI/CD Pipeline & Static Analysis):
 
@@ -471,6 +472,7 @@ The project successfully executed:
 The initial CI/CD implementation successfully executed both the backend and frontend jobs.
 
 <img width="1032" height="622" alt="image" src="https://github.com/user-attachments/assets/d5be6ebb-9b27-4e75-bce2-2a83fa6d3f6f" />
+
 Figure 1: GitHub Actions Run #1 showing successful backend and frontend test and build jobs.
 
 
@@ -478,6 +480,7 @@ Figure 1: GitHub Actions Run #1 showing successful backend and frontend test and
 After integrating Semgrep and production dependency security audits, the expanded pipeline successfully completed all five automated jobs.
 
 <img width="926" height="588" alt="image" src="https://github.com/user-attachments/assets/a31c71a3-3692-41d4-a1a8-18824fa34371" />
+
 Figure 2: GitHub Actions Run #4 showing all five automated jobs passing successfully.
 
 
@@ -495,11 +498,13 @@ expect(true).toBe(false);
 - The remaining four jobs passed.
 
 <img width="490" height="707" alt="image" src="https://github.com/user-attachments/assets/b54f65a0-a31b-4830-9665-22e11fd19655" />
+
 Figure 3: GitHub Actions Run #5 showing the backend test job failing while the other four jobs passed.
 
 The backend test logs confirmed that the deliberately failing assertion was correctly detected.
 
 <img width="1000" height="802" alt="image" src="https://github.com/user-attachments/assets/4470dd05-28e3-4163-806c-03a79d68df4d" />
+
 Figure 4: Jest logs showing 109 passing tests, one intentionally failing test, and exit code 1.
 
 
@@ -511,7 +516,9 @@ After capturing the failure evidence, the temporary test was removed and the cha
 - The application returned to its expected passing state, after the issue was corrected.
 
 <img width="990" height="625" alt="image" src="https://github.com/user-attachments/assets/a9148463-7e3d-4b44-a056-f0e56f976303" />
+
 Figure 5: GitHub Actions Run #6 showing all five jobs passing following removal of the temporary failing test.
+
   
 This demonstrates that the CI/CD pipeline correctly detects failures and verifies the successful restoration of the project.
 
@@ -558,7 +565,9 @@ The workflow initially used references such as `actions/checkout@v4`, `actions/s
 
 These version tags can potentially be reassigned, creating a software supply-chain integrity risk.
 
+
 <img width="1825" height="798" alt="image" src="https://github.com/user-attachments/assets/47b1a457-a129-4f46-82ed-58233300ed57" />
+
 Figure 6: Initial Semgrep security analysis detecting seven blocking findings and causing GitHub Actions Run #2 to fail.
 
 
@@ -587,8 +596,11 @@ After applying the fixes, Semgrep was executed again.
 | Blocking findings | 7            | 0                 |
 | Job status        | Failed       | Passed            |
 
+
 <img width="908" height="675" alt="image" src="https://github.com/user-attachments/assets/5d8ccd1b-4a4d-41cf-987b-2199fd808473" />
+
 Figure 7: GitHub Actions Run #3 showing the Semgrep verification scan reporting zero findings across 121 security rules and 82 files.
+
 
 **Outcome:** All seven originally identified Semgrep findings were resolved. The verification scan completed successfully with zero reported findings under the configured rules.
 
