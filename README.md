@@ -427,6 +427,176 @@ Use a **local development database** because these tests create and modify recor
 
 ---
 
+## POE: DevSecOps, Monitoring and Finalisation
+## MEMBER 2 (CI/CD Pipeline & Static Analysis):
+
+## CI/CD Pipeline
+
+### Overview
+
+The HustleHub application uses GitHub Actions to automate testing, production builds, static security analysis, and dependency vulnerability checks.
+
+The workflow is configured in `.github/workflows/ci.yml` and executes automatically on:
+
+- Pushes to `main` and `feature/ci-cd-static-analysis`
+- Pull requests targeting `main`
+- Manual execution using GitHub Actions
+
+The existing GitHub Classroom `autograde.yaml` workflow is retained separately.
+
+### Automated CI/CD Jobs
+
+| Job                                | Purpose                                                                                                    | Tools                         |
+|------------------------------------|------------------------------------------------------------------------------------------------------------|-------------------------------|
+| Backend Tests                      | Install dependencies, validate JavaScript syntax, and execute backend tests                                | Node.js 22, Jest              |
+| Frontend Tests and Build           | Execute frontend tests and generate a production build                                                     | React, Vitest, Vite           |
+| Semgrep Static Security Analysis   | Identify potentially insecure coding patterns and CI configuration issues                                  | Semgrep, OWASP security rules |
+| Backend Dependency Security Audit  | Check production backend packages for known vulnerabilities                                                | npm audit                     |
+| Frontend Dependency Security Audit | Check production frontend packages for known vulnerabilities                                               | npm audit                     |
+
+Both dependency security jobs execute `npm audit --omit=dev --audit-level=low`, causing the job to fail if vulnerabilities of low severity or higher are detected in production dependencies.
+
+The workflow uploads the frontend production build and Semgrep JSON results as artifacts.
+
+### Automated Testing Results
+
+The project successfully executed:
+
+- **Backend:** 109 Jest tests across 12 test suites.
+- **Frontend:** 21 Vitest tests across 7 test files.
+- **Total:** 130 automated tests passed.
+- **Production build:** React frontend built successfully using Vite.
+- **Final CI/CD status:** All five GitHub Actions jobs passed.
+
+### CI/CD Failure Detection
+
+A controlled failure demonstration was performed to verify that the pipeline correctly rejects failing tests.
+
+A temporary Jest test was added at `tests/ci-failure-demo.test.js` with an intentionally failing assertion.
+
+**GitHub Actions Run #5:**
+- 109 backend tests passed.
+- 1 intentionally failing test was detected.
+- Jest returned exit code 1.
+- The backend job and overall workflow were marked as failed.
+- The remaining four jobs passed.
+
+After capturing the failure evidence, the temporary test was removed and the changes were pushed again.
+
+**GitHub Actions Run #6:**
+- All five jobs passed successfully.
+- The application returned to its expected passing state.
+
+This demonstrates that the CI/CD pipeline correctly detects failures and verifies the successful restoration of the project.
+
+### GitHub Actions Evidence
+
+| Workflow run | Description                                               | Result             |
+|--------------|-----------------------------------------------------------|--------------------|
+| #1           | Initial backend and frontend CI/CD implementation         | Passed             |
+| #2           | Initial Semgrep scan detected seven security findings     | Failed             |
+| #3           | GitHub Actions security fixes verified                    | Passed             |
+| #4           | Production dependency security audits integrated          | Passed             |
+| #5           | Deliberately failing Jest test                            | Failed as intended |
+| #6           | Temporary failing test removed and full workflow restored | Passed             |
+
+Screenshots of successful runs, failed runs, test output, and security scan results were captured for the project demonstration.
+
+---
+
+## Static Analysis Results
+
+### Security Analysis Tools
+
+HustleHub integrates Semgrep and npm audit to improve code quality and identify security risks.
+
+**Semgrep** analyses the repository using the `p/security-audit` and `p/owasp-top-ten` rule configurations.
+
+**npm audit** checks installed dependencies against known vulnerability advisories. Automated CI checks focus on production dependencies.
+
+### Initial Semgrep Findings
+
+The initial Semgrep scan reported:
+
+| Metric                  | Result |
+|-------------------------|--------|
+| Security rules executed | 121    |
+| Files scanned           | 82     |
+| Security findings       | 7      |
+| Blocking findings       | 7      |
+
+All seven findings concerned mutable GitHub Actions references in `.github/workflows/ci.yml`.
+
+The workflow initially used references such as `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/upload-artifact@v4`.
+
+These version tags can potentially be reassigned, creating a software supply-chain integrity risk.
+
+### Security Fixes Applied
+
+The seven affected GitHub Actions references were replaced with full 40-character commit SHAs.
+
+The following action revisions were used:
+
+- `actions/checkout`: `11d5960a326750d5838078e36cf38b85af677262`
+- `actions/setup-node`: `49933ea5288caeca8642d1e84afbd3f7d6820020`
+- `actions/upload-artifact`: `ea165f8d65b6e75b540449e92b4886f43607fa02`
+
+Using full commit hashes prevents these action references from silently changing to different revisions.
+
+### Semgrep Verification Results
+
+After applying the fixes, Semgrep was executed again.
+
+| Metric            | Initial scan | Verification scan |
+|-------------------|--------------|-------------------|
+| Rules executed    | 121          | 121               |
+| Files scanned     | 82           | 82                |
+| Findings          | 7            | 0                 |
+| Blocking findings | 7            | 0                 |
+| Job status        | Failed       | Passed            |
+
+**Outcome:** All seven originally identified Semgrep findings were resolved. The verification scan completed successfully with zero reported findings under the configured rules.
+
+This does not guarantee the absence of every possible security vulnerability.
+
+### Dependency Vulnerability Remediation
+
+Initial production dependency audits identified:
+
+| Component                        | Initial findings  | After remediation |
+|----------------------------------|-------------------|-------------------|
+| Backend production dependencies  | 7 vulnerabilities | 0 vulnerabilities |
+| Frontend production dependencies | 1 vulnerability   | 0 vulnerabilities |
+
+The findings involved packages including `body-parser`, `proxy-addr`, `qs`, `ip-address`, `sanitize-html`, `source-map-js`, and `follow-redirects`.
+
+Compatible dependency security updates were applied using `npm audit fix`, without the `--force` option.
+
+Both dependency lockfiles were updated:
+
+- `package-lock.json`
+- `client/package-lock.json`
+
+After updating dependencies, backend tests, frontend tests, and the frontend production build were rerun successfully.
+
+The expanded GitHub Actions workflow subsequently passed both production dependency audit jobs.
+
+### Remaining Security Considerations
+
+The automated npm audit jobs currently exclude development dependencies. Earlier full audits identified additional issues involving development and testing tools, including Jest, Newman, and related packages.
+
+These findings require separate assessment and should not be considered resolved solely because production audits pass.
+
+The Semgrep container currently uses a mutable image tag, `semgrep/semgrep:latest`. Pinning this image to a verified digest is a possible further supply-chain hardening measure.
+
+### Conclusion
+
+HustleHub's CI/CD pipeline successfully automates application testing, production builds, static security analysis, and production dependency vulnerability scanning.
+
+The initial seven Semgrep findings were resolved, and production dependency audits subsequently reported zero vulnerabilities. The pipeline also demonstrated correct failure detection and successful recovery.
+
+These measures improve the application's development security and provide repeatable checks for future changes.
+
 ## 5. References
 
 Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 2 September 2026).
