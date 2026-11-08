@@ -1,0 +1,76 @@
+
+name: HustleHub CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - feature/ci-cd-static-analysis
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend Tests (Jest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Verify backend JavaScript syntax
+        run: node --check server.js
+
+      - name: Run backend Jest tests
+        run: npm test
+        env:
+          NODE_ENV: test
+
+  frontend-tests-build:
+    name: Frontend Tests and Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend Vitest tests
+        run: npm test
+
+      - name: Build React application
+        run: npm run build
+
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hustlehub-frontend-build
+          path: client/dist/
+          if-no-files-found: error
