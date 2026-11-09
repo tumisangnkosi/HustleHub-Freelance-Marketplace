@@ -1,0 +1,10 @@
+node_modules/
+.env
+.git/
+.gitignore
+cert/
+client/node_modules/
+client/dist/
+logs/
+coverage/
+*.log

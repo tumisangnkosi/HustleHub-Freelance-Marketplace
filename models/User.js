@@ -27,7 +27,22 @@ const userSchema = new mongoose.Schema(
             select: false
         },
 
-        role: {
+        failedLoginAttempts: {
+    type: Number,
+    default: 0
+},
+
+lockUntil: {
+    type: Date,
+    default: null
+},
+
+refreshTokenHash: {
+    type: String,
+    default: null,
+    select: false
+},
+  role: {
             type: String,
             enum: ["client", "freelancer"],
             default: "freelancer"

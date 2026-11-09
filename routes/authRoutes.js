@@ -4,6 +4,8 @@ const express = require("express");
 const {
     register,
     login,
+    refresh,
+    logout,
     getProfile
 } = require("../controllers/authController");
 
@@ -35,6 +37,22 @@ router.post(
     authRateLimiter,
     validate(loginRules),
     login
+);
+
+// Refresh access and refresh tokens
+// POST /api/auth/refresh
+router.post(
+    "/refresh",
+    authRateLimiter,
+    refresh
+);
+
+// Logout and revoke refresh token
+// POST /api/auth/logout
+router.post(
+    "/logout",
+    authMiddleware,
+    logout
 );
 
 // Protected profile

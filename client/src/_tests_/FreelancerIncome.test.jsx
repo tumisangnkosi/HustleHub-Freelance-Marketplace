@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -12,22 +11,36 @@ vi.mock("../api/axios", () => ({
     }
 }));
 
-describe("FreelancerIncome page", () => {
+const mockSummary = {
+    taxYear: {
+        label: "2026/27",
+        startsOn: "2026-03-01",
+        endsOn: "2027-02-28"
+    },
+    grossIncome: 4000,
+    estimatedTax: 400,
+    netIncome: 3600,
+    effectiveTaxRate: 10,
+    marginalTaxRate: 18,
+    completedTransactions: 2,
+    refundedTransactions: 1,
+    refundedAmount: 1500,
+    monthlyIncome: [
+        { month: "2026-08", gross: 4000, estimatedTax: 400, net: 3600, transactions: 2 }
+    ],
+    assumptions: ["This is a test tax assumption."]
+};
 
+describe("FreelancerIncome page", () => {
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
-    it("displays the freelancer's simulated income summary", async () => {
+    it("displays the freelancer finance summary and monthly chart", async () => {
         api.get.mockResolvedValue({
             data: {
                 data: {
-                    income: {
-                        totalIncome: 4000,
-                        completedTransactions: 2,
-                        refundedTransactions: 1,
-                        refundedAmount: 1500
-                    }
+                    summary: mockSummary
                 }
             }
         });
@@ -38,35 +51,26 @@ describe("FreelancerIncome page", () => {
             </MemoryRouter>
         );
 
-        expect(api.get).toHaveBeenCalledWith("/transactions/income");
+        expect(api.get).toHaveBeenCalledWith("/finance/summary");
 
-        expect(
-            await screen.findByText("Non-refunded Simulated Revenue")
-        ).toBeInTheDocument();
-
-
-expect(
-    screen.getByText((text) =>
-        text.replace(/\s/g, "") === "R4000"
-    )
-).toBeInTheDocument();
-
-expect(
-    screen.getByText((text) =>
-        text.replace(/\s/g, "") === "R1500"
-    )
-).toBeInTheDocument();
-
-        expect(screen.getByText("Completed Simulated Transactions")).toBeInTheDocument();
+        expect(await screen.findByText("Gross Income")).toBeInTheDocument();
+        expect(screen.getByText("Estimated Tax")).toBeInTheDocument();
+        expect(screen.getByText("Net Income")).toBeInTheDocument();
+        expect(screen.getByText("Completed Transactions")).toBeInTheDocument();
         expect(screen.getByText("Refunded Transactions")).toBeInTheDocument();
+        expect(screen.getByRole("img", {
+            name: "Monthly gross income and net income bar chart"
+        })).toBeInTheDocument();
+        expect(screen.getByText("Monthly Income Breakdown")).toBeInTheDocument();
+        expect(screen.getByText("This is a test tax assumption.")).toBeInTheDocument();
     });
 
-    it("displays an error when the income API fails", async () => {
+    it("displays an error when the finance API fails", async () => {
         api.get.mockRejectedValue({
             response: {
                 status: 500,
                 data: {
-                    message: "Unable to retrieve income."
+                    message: "Unable to retrieve finance summary."
                 }
             }
         });
@@ -78,11 +82,9 @@ expect(
         );
 
         expect(
-            await screen.findByText("Unable to retrieve income.")
+            await screen.findByText("Unable to retrieve finance summary.")
         ).toBeInTheDocument();
 
-        expect(
-            screen.queryByText("Non-refunded Simulated Revenue")
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText("Gross Income")).not.toBeInTheDocument();
     });
 });

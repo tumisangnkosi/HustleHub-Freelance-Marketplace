@@ -679,3 +679,88 @@ body {
     color: #831843;
     margin-bottom: 0;
 }
+
+/* Member 3: freelancer income dashboard chart and tax information */
+.income-card-note {
+    display: block;
+    margin-top: 0.5rem;
+    color: #6b2148;
+    font-size: 0.85rem;
+}
+
+.income-chart-card,
+.income-tax-info {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid #fbcfe8;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.income-chart-card h2,
+.income-tax-info h2 {
+    margin-top: 0;
+    color: #9d174d;
+}
+
+.income-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.75rem 0 1rem;
+    color: #6b2148;
+    font-size: 0.9rem;
+}
+
+.income-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.income-chart-legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.income-legend-gross,
+.income-chart-gross {
+    background: #db2777;
+    fill: #db2777;
+}
+
+.income-legend-net,
+.income-chart-net {
+    background: #9333ea;
+    fill: #9333ea;
+}
+
+.income-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.income-chart {
+    display: block;
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+}
+
+.income-chart-label {
+    fill: #6b2148;
+    font-size: 12px;
+}
+
+.income-chart-axis {
+    stroke: #e5a9c7;
+    stroke-width: 1;
+}
+
+.income-disclaimer {
+    padding: 0.85rem;
+    border-left: 4px solid #db2777;
+    background: #fff1f7;
+}
