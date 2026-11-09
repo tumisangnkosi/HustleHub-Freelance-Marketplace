@@ -639,6 +639,15 @@ Earlier full dependency audits identified additional issues involving developmen
 These findings require separate assessment and should not be considered resolved solely because production audits pass.
 
 The Semgrep container currently uses a mutable image tag, `semgrep/semgrep:latest`. Pinning this image to a verified digest is a possible further supply-chain hardening measure.
+
+### Conclusion
+
+HustleHub's CI/CD pipeline successfully automates application testing, production builds, static security analysis, and production dependency vulnerability scanning.
+
+The initial seven Semgrep findings were resolved, and production dependency audits subsequently reported zero vulnerabilities. 
+The pipeline also demonstrated correct failure detection through an intentionally failing Jest test and successful recovery after removing that test.
+
+These measures improve the project's code quality, security verification, and development reliability.
 ## POE Part 3 – Financial Dashboard, Docker and Advanced Security
 
 ### 1. Financial Dashboard
@@ -855,14 +864,7 @@ curl.exe -k https://localhost:5000/api/health
 These tests demonstrate the successful implementation and verification of the financial dashboard, containerisation, authentication enhancements and access-control measures.
 
 
-### Conclusion
 
-HustleHub's CI/CD pipeline successfully automates application testing, production builds, static security analysis, and production dependency vulnerability scanning.
-
-The initial seven Semgrep findings were resolved, and production dependency audits subsequently reported zero vulnerabilities. 
-The pipeline also demonstrated correct failure detection through an intentionally failing Jest test and successful recovery after removing that test.
-
-These measures improve the project's code quality, security verification, and development reliability.
 
 ## 5. References
 
