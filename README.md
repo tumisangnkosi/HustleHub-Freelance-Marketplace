@@ -1,6 +1,6 @@
 # HustleHub+ - System Architecture & Security Documentation
 
-## POE PART 2: Youtube Demo Video Link: https://youtu.be/R4NEWUW5gM8
+## POE PART 3: Youtube Demo Video Link: 
 
 ## Architecture Diagram
 
@@ -650,7 +650,223 @@ The pipeline also demonstrated correct failure detection through an intentionall
 
 These measures improve the project's code quality, security verification, and development reliability.
 
-## 5. References
+## POE Part 3 – Financial Dashboard, Docker and Advanced Security
+
+### 1. Financial Dashboard
+
+The financial dashboard provides freelancers with an overview of their simulated earnings and transaction activity.
+
+The implementation includes:
+
+- Monthly income summaries.
+- Completed and refunded transaction totals.
+- Estimated tax calculations.
+- Estimated net income after tax.
+- Secure access restricted to authenticated freelancers.
+
+The backend uses MongoDB aggregation to calculate financial information. The logged-in freelancer's ID is obtained from the verified JWT rather than accepting a user ID from the request.
+
+The financial dashboard is implemented using React and communicates with the backend through the finance API.
+
+**Finance API endpoint:**
+
+| Method | Endpoint               | Purpose                                               |
+| ------ | ---------------------- | ----------------------------------------------------- |
+| GET    | `/api/finance/summary` | Retrieve the logged-in freelancer's financial summary |
+
+The endpoint uses authentication middleware and freelancer role authorization. Client accounts cannot access this information.
+
+**Tax calculation note:** Tax figures are estimates for financial planning purposes and are not official SARS tax assessments. They depend on the assumptions used by the application.
+
+### 2. Docker Containerisation
+
+Docker was implemented to simplify application deployment and provide a consistent environment for running the HustleHub application.
+
+The Docker configuration includes three main services:
+
+| Service  | Technology            | Purpose                                    |
+| -------- | --------------------- | ------------------------------------------ |
+| Frontend | React, Vite and Nginx | Builds and serves the frontend application |
+| Backend  | Node.js and Express   | Runs the REST API                          |
+| Database | MongoDB 7             | Stores application data                    |
+
+The application uses Docker Compose to build and start the services together.
+
+**Docker files created:**
+
+- `Dockerfile` – Builds the backend container.
+- `docker-compose.yml` – Defines and connects the application services.
+- `.dockerignore` – Excludes unnecessary and sensitive files from the backend build context.
+- `client/Dockerfile` – Builds the React frontend and serves the production files using Nginx.
+- `client/nginx.conf` – Configures Nginx to serve the frontend and support client-side routing.
+- `client/.dockerignore` – Excludes unnecessary frontend files from the build context.
+
+**Running the application with Docker:**
+
+From the project root directory, execute:
+
+```bash
+docker compose up -d --build
+```
+
+To check the running containers:
+
+```bash
+docker compose ps
+```
+
+To stop the containers:
+
+```bash
+docker compose down
+```
+
+**Local application addresses:**
+
+- Frontend: `http://localhost:3000`
+- Backend API: `https://localhost:5000`
+- MongoDB: Internal Docker network on port `27017`.
+
+The MongoDB service uses a persistent Docker volume so that database records are retained when containers are stopped and restarted.
+
+Environment variables and SSL certificates are supplied separately rather than copied into the application images. Sensitive configuration files, including `.env` and private SSL keys, must not be committed to the repository.
+
+### 3. Account Lockout Protection
+
+An account lockout mechanism was implemented to reduce the risk of brute-force password attacks.
+
+The authentication system tracks failed login attempts for each user.
+
+The security rules are:
+
+- A maximum of five consecutive failed login attempts is permitted.
+- After the fifth failed attempt, the account is temporarily locked.
+- The lockout period is 15 minutes.
+- Successful authentication resets the failed login counter.
+- Expired lockouts are handled so that users can attempt to log in again.
+
+The implementation stores the failed login count and lockout expiration time in the MongoDB User model.
+
+This provides an additional layer of protection alongside the authentication rate limiter.
+
+### 4. JWT Refresh Token Implementation
+
+JWT refresh tokens were introduced to improve authentication session management.
+
+The application uses two types of tokens:
+
+- **Access token:** Used to authenticate requests to protected API endpoints.
+- **Refresh token:** Used to obtain a new access token when the existing access token expires.
+
+Refresh tokens have a seven-day expiration period and are signed using a separate secret key.
+
+For additional security:
+
+- Refresh tokens are verified using their dedicated signing secret.
+- The token's issuer, audience and token type are checked.
+- Only a hash of the refresh token is stored in MongoDB.
+- Refresh tokens are rotated when used.
+- Previously issued refresh tokens are rejected after rotation.
+- Logout revokes the stored refresh token.
+
+**Authentication endpoints:**
+
+| Method | Endpoint            | Purpose                                |
+| ------ | ------------------- | -------------------------------------- |
+| POST   | `/api/auth/refresh` | Obtain a new access and refresh token  |
+| POST   | `/api/auth/logout`  | Revoke the user's stored refresh token |
+
+The refresh-token implementation was manually tested to verify successful registration, token refresh, logout, rejection of an old refresh token and rejection of a revoked refresh token.
+
+### 5. Access Control and Security Review
+
+An access-control review was conducted across the booking, transaction and gig functionality.
+
+The review focused on authentication, role-based authorization and resource ownership.
+
+**Booking security:**
+
+- Only authenticated clients can create bookings.
+- Clients can view bookings they created.
+- Freelancers can view bookings associated with their gigs.
+- Only the relevant client or freelancer can modify a booking.
+- Freelancers can confirm pending bookings and complete confirmed bookings.
+- Clients can cancel pending bookings.
+- Invalid booking status transitions are rejected.
+
+**Transaction security:**
+
+- Users can retrieve transactions associated with their own accounts.
+- Client transaction queries are filtered by the authenticated client ID.
+- Freelancer transaction queries are filtered by the authenticated freelancer ID.
+- The income endpoint is restricted to freelancers.
+- Financial records are logged to support auditing.
+
+**Gig security:**
+
+- Only authenticated freelancers can create, update and delete gigs.
+- Gig ownership is assigned using the authenticated user's ID.
+- Freelancers cannot update or delete gigs belonging to other freelancers.
+- Only approved fields can be updated, preventing unauthorized changes to ownership information.
+- Public users can browse available gigs, while the `mine=true` filter requires an authenticated freelancer.
+
+**Additional protections:**
+
+- Authentication middleware protects restricted endpoints.
+- Role-based authorization prevents users from accessing features outside their roles.
+- Input validation is applied to booking and gig operations.
+- Rate limiting protects sensitive write operations.
+- Unauthorized actions are logged.
+
+### 6. Testing and Verification
+
+The Member 3 implementation was verified through automated tests, manual API testing and Docker container checks.
+
+The following results were recorded during development:
+
+| Test area                               | Result                           |
+| --------------------------------------- | -------------------------------- |
+| Backend automated tests                 | 109 passed across 12 test suites |
+| Frontend automated tests                | 21 passed across 7 test files    |
+| Frontend production build               | Successful                       |
+| Refresh token registration and rotation | Passed                           |
+| Refresh token revocation after logout   | Passed                           |
+| Old refresh token replay rejection      | Passed                           |
+| Docker backend container                | Running                          |
+| Docker frontend container               | Running                          |
+| Docker MongoDB container                | Running                          |
+| Backend health endpoint                 | Successful                       |
+| Frontend HTTP response                  | HTTP 200 OK                      |
+
+The automated tests were executed using:
+
+```bash
+npm test -- --runInBand
+```
+
+The frontend production build was verified using:
+
+```bash
+cd client
+npm run build
+```
+
+Docker services were verified using:
+
+```bash
+docker compose ps
+```
+
+The backend health endpoint was checked using:
+
+```powershell
+curl.exe -k https://localhost:5000/api/health
+```
+
+These tests demonstrate the successful implementation and verification of the financial dashboard, containerisation, authentication enhancements and access-control measures.
+
+
+## 7. References
 
 Auth0 (2024). *JSON Web Tokens (JWT) - The Complete Guide*. Available at: https://auth0.com/learn/json-web-tokens/ (Accessed: 2 September 2026).
 
