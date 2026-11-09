@@ -836,6 +836,9 @@ The following results were recorded during development:
 | Backend health endpoint                 | Successful                       |
 | Frontend HTTP response                  | HTTP 200 OK                      |
 
+<img width="493" height="343" alt="image" src="https://github.com/user-attachments/assets/f6abd197-3eec-4194-9bbb-1d0b47ec8cd1" />
+
+
 The automated tests were executed using:
 
 ```bash
